@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Matthieu Britel — Musique &amp; 9 Univers Visuels</title>
+  <meta name="description" content="Auteur et compositeur indépendant. Un journal intime à cœur ouvert mis en chansons et en images à travers 9 univers visuels." />
+  <meta property="og:title" content="Matthieu Britel — Musique Officielle" />
+  <meta property="og:description" content="122 chansons · 9 univers visuels · Nouveau clip chaque mardi, jeudi et dimanche à 18h00." />
+  <meta property="og:image" content="cover-detail.jpg" />
+  <meta name="theme-color" content="#0B0E14" />
+  <style>
+    :root {
+      --bg: #080A0F;
+      --card: rgba(18, 22, 32, 0.84);
+      --line: rgba(232, 197, 99, 0.24);
+      --gold: #E8C563;
+      --gold2: #F4A261;
+      --cyan: #38BDF8;
+      --ink: #F8FAFC;
+      --mut: #A9B4C6;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(232, 197, 99, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 22%, rgba(56, 189, 248, 0.13) 0%, transparent 42%),
+        linear-gradient(180deg, #090C12 0%, #0D111A 55%, #07090E 100%);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 28px 16px 46px;
+    }
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .avatar-ring {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 14px;
+      padding: 3px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--cyan));
+      box-shadow: 0 12px 34px rgba(232, 197, 99, 0.28);
+    }
+    .avatar-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 3px solid #0B0E14;
+    }
+    .eyebrow {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(232, 197, 99, 0.14);
+      border: 1px solid rgba(232, 197, 99, 0.4);
+      color: var(--gold);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 29px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+    }
+    .bio {
+      color: var(--mut);
+      font-size: 14.5px;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .links {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--ink);
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .btn:hover, .btn:active {
+      transform: translateY(-2px);
+      border-color: rgba(232, 197, 99, 0.65);
+      background: rgba(26, 32, 46, 0.95);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(29, 185, 84, 0.22), rgba(18, 22, 32, 0.94));
+      border-color: rgba(29, 185, 84, 0.55);
+    }
+    .btn-yt {
+      background: linear-gradient(135deg, rgba(255, 45, 45, 0.18), rgba(18, 22, 32, 0.94));
+      border-color: rgba(255, 70, 70, 0.42);
+    }
+    .btn-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .btn-title {
+      font-weight: 700;
+      font-size: 15.5px;
+      line-height: 1.2;
+    }
+    .btn-sub {
+      color: var(--mut);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+    .arrow {
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin: 0 0 12px 4px;
+    }
+    .featured-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .track-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+    }
+    .track-card img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+    .track-meta {
+      padding: 10px 11px 12px;
+    }
+    .track-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .track-name {
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+    .chapters {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+    .ch-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .ch-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      font-size: 13.5px;
+    }
+    .ch-item span:last-child {
+      color: var(--mut);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    footer {
+      text-align: center;
+      color: var(--mut);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    footer strong { color: var(--gold); }
+    @media (max-width: 370px) {
+      .featured-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="avatar-ring">
+        <img src="cover-detail.jpg" alt="Matthieu Britel" />
+      </div>
+      <div class="eyebrow">9 Chapitres · 122 Titres</div>
+      <h1>Matthieu Britel</h1>
+      <p class="bio">
+        Un journal intime à cœur ouvert mis en chansons et en images — entre nuits blanches, fêlures assumées et lumière qui tient debout.
+      </p>
+    </header>
+
+    <section class="links" aria-label="Plateformes officielles">
+      <a class="btn btn-primary" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+        <span class="btn-left">
+          <span class="ico">🎧</span>
+          <span>
+            <span class="btn-title" style="display:block">Écouter sur Spotify</span>
+            <span class="btn-sub" style="display:block">Le Détail · Vestiges de l'Amour &amp; la discographie</span>
+          </span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="btn btn-yt" href="https://www.youtube.com/@matthieubritelofficiel" target="_blank" rel="noopener">
+        <span class="btn-left">
+          <span class="ico">▶️</span>
+          <span>
+            <span class="btn-title" style="display:block">YouTube Officiel · Clips 16:9</span>
+            <span class="btn-sub" style="display:block">Nouveau clip mardi, jeudi &amp; dimanche à 18h00</span>
+          </span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="btn" href="https://www.instagram.com/matthieubritelofficiel/" target="_blank" rel="noopener">
+        <span class="btn-left">
+          <span class="ico">📸</span>
+          <span>
+            <span class="btn-title" style="display:block">Instagram · @matthieubritelofficiel</span>
+            <span class="btn-sub" style="display:block">Reels, coulisses &amp; cartes de Chapitres</span>
+          </span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="btn" href="https://www.tiktok.com/@mattouww" target="_blank" rel="noopener">
+        <span class="btn-left">
+          <span class="ico">🎵</span>
+          <span>
+            <span class="btn-title" style="display:block">TikTok · Clips verticaux</span>
+            <span class="btn-sub" style="display:block">Extraits &amp; refrains à cœur ouvert</span>
+          </span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+
+      <a class="btn" href="https://www.facebook.com/profile.php?id=1422755110928572" target="_blank" rel="noopener">
+        <span class="btn-left">
+          <span class="ico">📘</span>
+          <span>
+            <span class="btn-title" style="display:block">Facebook · Matthieu Britel Officiel</span>
+            <span class="btn-sub" style="display:block">Reels, sorties &amp; actualités musicales</span>
+          </span>
+        </span>
+        <span class="arrow">→</span>
+      </a>
+    </section>
+
+    <div class="section-title">À découvrir tout de suite</div>
+    <section class="featured-grid">
+      <a class="track-card" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+        <img src="cover-detail.jpg" alt="Le Détail — Matthieu Britel" />
+        <div class="track-meta">
+          <div class="track-tag">Ouverture · Pixel &amp; Bit</div>
+          <div class="track-name">Le Détail</div>
+        </div>
+      </a>
+      <a class="track-card" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+        <img src="cover-vestiges.jpg" alt="Vestiges de l'Amour — Matthieu Britel" />
+        <div class="track-meta">
+          <div class="track-tag">Ouverture · Bobine &amp; Grain</div>
+          <div class="track-name">Vestiges de l'Amour</div>
+        </div>
+      </a>
+    </section>
+
+    <section class="chapters">
+      <div class="section-title" style="margin:0">Les 9 Chapitres de la Collection</div>
+      <div class="ch-list">
+        <div class="ch-item"><span>👾 Ch. 1 — Pixel &amp; Bit</span><span>13 titres</span></div>
+        <div class="ch-item"><span>🖋️ Ch. 2 — Lavis &amp; Plume</span><span>13 titres</span></div>
+        <div class="ch-item"><span>⚡ Ch. 3 — Bulle &amp; Slash</span><span>14 titres</span></div>
+        <div class="ch-item"><span>🔮 Ch. 4 — Arcane &amp; Or</span><span>14 titres</span></div>
+        <div class="ch-item"><span>📓 Ch. 5 — Carnet &amp; Collage</span><span>14 titres</span></div>
+        <div class="ch-item"><span>🎨 Ch. 6 — Spray &amp; Béton</span><span>13 titres</span></div>
+        <div class="ch-item"><span>🎞️ Ch. 7 — Bobine &amp; Grain</span><span>13 titres</span></div>
+        <div class="ch-item"><span>💎 Ch. 8 — Lumen &amp; Pulse</span><span>14 titres</span></div>
+        <div class="ch-item"><span>🧱 Ch. 9 — Brique &amp; Stud</span><span>14 titres</span></div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>Matthieu Britel</strong> · Auteur &amp; Compositeur Indépendant<br />
+      Merci à celles et ceux qui écoutent vraiment. 💙
+    </footer>
+  </main>
+</body>
+</html>
