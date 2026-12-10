@@ -5,21 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Matthieu Britel — Musique &amp; 9 Univers Visuels</title>
   <meta name="description" content="Auteur et compositeur indépendant. Un journal intime à cœur ouvert mis en chansons et en images à travers 9 univers visuels." />
-  <meta property="og:title" content="Matthieu Britel — Musique Officielle" />
-  <meta property="og:description" content="121 chansons · 9 univers visuels · Nouveau clip chaque mardi, jeudi et dimanche à 18h00." />
+  <meta property="og:title" content="Matthieu Britel — Musique Officielle &amp; 9 Univers" />
+  <meta property="og:description" content="Écoute un extrait en avant-première, explore les 9 univers visuels et pré-sauvegarde Chapitre 1 — Pixel &amp; Bit." />
   <meta property="og:image" content="cover-detail.jpg" />
+  <link rel="icon" type="image/png" href="avatar.png" />
   <meta name="theme-color" content="#080B12" />
   <style>
     :root {
       --bg: #070A10;
-      --card: rgba(16, 21, 33, 0.78);
-      --card-hover: rgba(24, 31, 48, 0.92);
+      --card: rgba(16, 21, 33, 0.8);
+      --card-hover: rgba(24, 31, 48, 0.94);
       --line: rgba(232, 197, 99, 0.24);
       --gold: #E8C563;
       --gold2: #F4A261;
       --cyan: #38BDF8;
+      --violet: #A855F7;
       --ink: #F8FAFC;
       --mut: #A9B4C6;
+      --beat: 0;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -36,7 +39,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Fullscreen atmospheric canvas (never blocks clicks) */
     #fx-canvas {
       position: fixed;
       inset: 0;
@@ -49,15 +51,14 @@
     }
     body.fx-calm #fx-canvas { opacity: 0; }
 
-    /* Subtle floating aurora glow */
     .aurora {
       position: fixed;
       inset: -20%;
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(40% 32% at 24% 18%, rgba(56, 189, 248, 0.09), transparent 70%),
-        radial-gradient(36% 30% at 76% 24%, rgba(232, 197, 99, 0.09), transparent 70%);
+        radial-gradient(42% 34% at 24% 18%, rgba(56, 189, 248, calc(0.09 + var(--beat) * 0.14)), transparent 70%),
+        radial-gradient(38% 32% at 76% 24%, rgba(232, 197, 99, calc(0.09 + var(--beat) * 0.14)), transparent 70%);
       animation: auroraDrift 16s ease-in-out infinite alternate;
       will-change: transform;
     }
@@ -72,10 +73,10 @@
       z-index: 2;
       max-width: 520px;
       margin: 0 auto;
-      padding: 18px 16px 48px;
+      padding: 18px 16px 52px;
     }
 
-    /* Discreet 1-tap atmosphere selector */
+    /* Atmosphere selector */
     .fx-bar {
       display: flex;
       justify-content: center;
@@ -87,7 +88,7 @@
       gap: 4px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(12, 16, 26, 0.72);
+      background: rgba(12, 16, 26, 0.74);
       border: 1px solid rgba(255, 255, 255, 0.09);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -118,20 +119,24 @@
 
     .hero {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .avatar-ring {
       position: relative;
-      width: 116px;
-      height: 116px;
-      margin: 0 auto 15px;
+      width: 114px;
+      height: 114px;
+      margin: 0 auto 14px;
       padding: 3px;
       border-radius: 50%;
       background: conic-gradient(from 0deg, var(--gold), var(--cyan), var(--gold2), var(--gold));
-      box-shadow: 0 12px 38px rgba(232, 197, 99, 0.28), 0 0 28px rgba(56, 189, 248, 0.16);
+      box-shadow:
+        0 12px 38px rgba(232, 197, 99, calc(0.26 + var(--beat) * 0.32)),
+        0 0 calc(26px + var(--beat) * 28px) rgba(56, 189, 248, calc(0.16 + var(--beat) * 0.34));
+      transform: scale(calc(1 + var(--beat) * 0.035));
+      transition: transform 0.08s linear;
       animation: haloSpin 11s linear infinite;
     }
-    body.fx-calm .avatar-ring { animation: none; }
+    body.fx-calm .avatar-ring { animation: none; transform: none; }
     @keyframes haloSpin {
       0%   { filter: hue-rotate(0deg); }
       50%  { filter: hue-rotate(14deg); }
@@ -142,7 +147,7 @@
       position: absolute;
       inset: -6px;
       border-radius: 50%;
-      border: 1px solid rgba(232, 197, 99, 0.24);
+      border: 1px solid rgba(232, 197, 99, 0.26);
       animation: pulseRing 3.4s ease-out infinite;
       pointer-events: none;
     }
@@ -173,13 +178,12 @@
       color: var(--gold);
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       margin-bottom: 10px;
       backdrop-filter: blur(8px);
     }
 
-    /* 5-bar micro audio equalizer */
     .eq {
       display: inline-flex;
       align-items: flex-end;
@@ -219,6 +223,300 @@
       margin: 0 auto;
     }
 
+    /* ================= AUTO-JUKEBOX CINÉMA ================= */
+    .jukebox {
+      position: relative;
+      overflow: hidden;
+      border-radius: 20px;
+      padding: 15px 15px 13px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(120% 90% at 0% 0%, rgba(232, 197, 99, 0.14), transparent 55%),
+        radial-gradient(120% 90% at 100% 100%, rgba(56, 189, 248, 0.16), transparent 55%),
+        rgba(13, 18, 30, 0.88);
+      border: 1px solid rgba(232, 197, 99, 0.36);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.44),
+        0 0 calc(20px + var(--beat) * 26px) rgba(56, 189, 248, calc(0.1 + var(--beat) * 0.22));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .jb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .jb-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .jb-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .jukebox.is-playing .jb-live-dot {
+      background: #22C55E;
+      box-shadow: 0 0 12px #22C55E;
+      animation: dotPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .jb-cta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .jb-cta:hover { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.65); }
+
+    .jb-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .jb-vinyl {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, #1E293B, var(--gold), #0F172A, var(--cyan), #1E293B);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 calc(10px + var(--beat) * 18px) rgba(232, 197, 99, calc(0.18 + var(--beat) * 0.35));
+    }
+    .jb-vinyl img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 2px solid #090D15;
+    }
+    .jb-vinyl::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 11px;
+      height: 11px;
+      margin: -5.5px 0 0 -5.5px;
+      border-radius: 50%;
+      background: #090D15;
+      border: 2px solid rgba(232, 197, 99, 0.72);
+    }
+    .jukebox.is-playing .jb-vinyl img {
+      animation: vinylSpin 14s linear infinite;
+    }
+    body.fx-calm .jukebox.is-playing .jb-vinyl img { animation: none; }
+    @keyframes vinylSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .jb-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .jb-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 2px;
+      overflow-wrap: anywhere;
+    }
+    .jb-badge.is-preview { color: #D8B4FE; }
+    .jb-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .jb-meta {
+      font-size: 12px;
+      color: var(--mut);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .jb-play {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 197, 99, 0.65);
+      background: linear-gradient(135deg, var(--gold), var(--gold2));
+      color: #090D15;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 20px rgba(232, 197, 99, 0.34);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .jb-play:hover { transform: scale(1.05); box-shadow: 0 8px 26px rgba(232, 197, 99, 0.5); }
+    .jb-play:active { transform: scale(0.95); }
+
+    /* Visualizer + Progress */
+    .jb-viz-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .jb-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 22px;
+      width: 68px;
+      flex-shrink: 0;
+    }
+    .jb-bars span {
+      flex: 1;
+      min-height: 4px;
+      height: 22%;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--cyan), var(--gold));
+      opacity: 0.42;
+      transition: height 0.08s linear, opacity 0.15s ease;
+    }
+    .jukebox.is-playing .jb-bars span { opacity: 0.96; }
+
+    .jb-seek-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+    .jb-progress {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .jb-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.12s linear;
+    }
+    .jb-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--mut);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Live LRC Lyrics Stage */
+    .jb-lyrics {
+      border-radius: 12px;
+      padding: 9px 11px;
+      background: rgba(6, 9, 16, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 11px;
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+    }
+    .jb-lyric-cur {
+      font-size: 13px;
+      font-weight: 700;
+      color: #FFF7DC;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+    .jb-lyric-next {
+      font-size: 11.5px;
+      color: rgba(169, 180, 198, 0.72);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    /* 3-slot switcher */
+    .jb-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .jb-tab {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--mut);
+      border-radius: 11px;
+      padding: 7px 6px;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .jb-tab:hover { color: var(--ink); border-color: rgba(232, 197, 99, 0.4); }
+    .jb-tab.active {
+      background: linear-gradient(135deg, rgba(232, 197, 99, 0.18), rgba(56, 189, 248, 0.14));
+      border-color: rgba(232, 197, 99, 0.58);
+      color: var(--ink);
+    }
+    .jb-tab-tag {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .jb-tab.is-preview .jb-tab-tag { color: #D8B4FE; }
+    .jb-tab-name {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 1px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ================= BUTTONS STACK ================= */
     .links {
       display: flex;
       flex-direction: column;
@@ -258,8 +556,7 @@
       background: linear-gradient(135deg, rgba(29, 185, 84, 0.24), rgba(16, 21, 33, 0.9));
       border-color: rgba(29, 185, 84, 0.56);
     }
-    /* Subtle glass shimmer on Spotify flagship button */
-    .btn-primary::before {
+    .btn-primary::before, .btn-latest::before, .btn-presave::before {
       content: "";
       position: absolute;
       top: 0;
@@ -267,10 +564,14 @@
       width: 65%;
       height: 100%;
       background: linear-gradient(110deg, transparent 15%, rgba(255, 255, 255, 0.14) 50%, transparent 85%);
-      animation: shimmer 5.5s ease-in-out infinite;
+      animation: shimmer 6s ease-in-out infinite;
       pointer-events: none;
     }
-    body.fx-calm .btn-primary::before { animation: none; display: none; }
+    .btn-presave::before { animation-delay: 1.8s; }
+    body.fx-calm .btn-primary::before, body.fx-calm .btn-latest::before, body.fx-calm .btn-presave::before {
+      animation: none;
+      display: none;
+    }
     @keyframes shimmer {
       0%, 62% { left: -120%; }
       100%    { left: 165%; }
@@ -284,39 +585,37 @@
       border-color: rgba(232, 197, 99, 0.62);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), 0 0 22px rgba(232, 197, 99, 0.12);
     }
-    .btn-latest::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 65%;
-      height: 100%;
-      background: linear-gradient(110deg, transparent 15%, rgba(255, 248, 220, 0.16) 50%, transparent 85%);
-      animation: shimmer 6.2s ease-in-out infinite;
-      pointer-events: none;
-    }
-    body.fx-calm .btn-latest::before { animation: none; display: none; }
     .btn-latest .ico-latest {
       background: linear-gradient(135deg, rgba(232, 197, 99, 0.26), rgba(56, 189, 248, 0.22));
       border: 1px solid rgba(232, 197, 99, 0.42);
     }
     .btn-presave {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.16) 55%, rgba(16, 21, 33, 0.94));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.18) 55%, rgba(16, 21, 33, 0.94));
       border-color: rgba(56, 189, 248, 0.58);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), 0 0 20px rgba(56, 189, 248, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), 0 0 20px rgba(56, 189, 248, 0.15);
     }
     .btn-presave .ico-presave {
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.24));
       border: 1px solid rgba(56, 189, 248, 0.46);
     }
-    .btn-presave .btn-eyebrow {
-      color: var(--cyan);
+    .btn-presave .btn-eyebrow { color: var(--cyan); }
+    .cd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(8, 12, 22, 0.68);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      font-variant-numeric: tabular-nums;
     }
-    .btn-text {
-      display: block;
-      min-width: 0;
-      flex: 1;
-    }
+
+    .btn-text { display: block; min-width: 0; flex: 1; }
     .btn-eyebrow {
       display: block;
       font-size: 10.5px;
@@ -327,12 +626,8 @@
       margin-bottom: 3px;
       overflow-wrap: anywhere;
     }
-    .btn-latest.is-upcoming .btn-eyebrow {
-      color: var(--cyan);
-    }
-    .btn-title, .btn-sub {
-      overflow-wrap: anywhere;
-    }
+    .btn-latest.is-upcoming .btn-eyebrow { color: var(--cyan); }
+    .btn-title, .btn-sub { overflow-wrap: anywhere; }
     .btn-left {
       display: flex;
       align-items: center;
@@ -351,27 +646,12 @@
       font-size: 20px;
       flex-shrink: 0;
     }
-    .btn-title {
-      font-weight: 700;
-      font-size: 15.5px;
-      line-height: 1.2;
-      display: block;
-    }
-    .btn-sub {
-      color: var(--mut);
-      font-size: 12.5px;
-      margin-top: 2px;
-      display: block;
-    }
-    .arrow {
-      color: var(--gold);
-      font-size: 18px;
-      font-weight: 700;
-      flex-shrink: 0;
-      transition: transform 0.18s ease;
-    }
+    .btn-title { font-weight: 700; font-size: 15.5px; line-height: 1.2; display: block; }
+    .btn-sub { color: var(--mut); font-size: 12.5px; margin-top: 2px; display: block; }
+    .arrow { color: var(--gold); font-size: 18px; font-weight: 700; flex-shrink: 0; transition: transform 0.18s ease; }
     .btn:hover .arrow { transform: translateX(3px); }
 
+    /* ================= FEATURED ================= */
     .section-title {
       font-size: 12px;
       font-weight: 800;
@@ -420,49 +700,258 @@
       text-transform: uppercase;
       color: var(--gold);
     }
-    .track-name {
-      font-weight: 700;
-      font-size: 14px;
-      margin-top: 2px;
-    }
+    .track-name { font-weight: 700; font-size: 14px; margin-top: 2px; }
 
+    /* ================= 9 INTERACTIVE CHAPTERS ================= */
     .chapters {
       background: var(--card);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 18px;
       padding: 16px;
       margin-bottom: 22px;
+      overflow: hidden;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
+    .chapters-hint {
+      font-size: 12px;
+      color: var(--mut);
+      margin-top: 3px;
+    }
     .ch-list {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 7px;
-      margin-top: 10px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 12px;
     }
     .ch-item {
+      appearance: none;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
+      text-align: left;
+      color: var(--ink);
+      font: inherit;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease;
+    }
+    .ch-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(232, 197, 99, 0.45);
+      transform: translateY(-1px);
+    }
+    .ch-item.is-open {
+      background: linear-gradient(135deg, rgba(232, 197, 99, 0.14), rgba(56, 189, 248, 0.08));
+      border-color: rgba(232, 197, 99, 0.48);
+    }
+    .ch-item.is-preview {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(168, 85, 247, 0.08));
+      border-color: rgba(56, 189, 248, 0.34);
+    }
+    .ch-thumb {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0B101C;
+    }
+    .ch-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ch-item.is-locked .ch-thumb img {
+      filter: blur(2.5px) brightness(0.55) saturate(0.75);
+      transform: scale(1.08);
+    }
+    .ch-lock-ico {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+    }
+    .ch-body {
+      display: block;
+      min-width: 0;
+      flex: 1;
+    }
+    .ch-name {
+      display: block;
+      font-weight: 700;
+      font-size: 13.5px;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ch-vibe {
+      display: block;
+      font-size: 11.5px;
+      color: var(--mut);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ch-pill {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--mut);
+      white-space: nowrap;
+    }
+    .ch-item.is-open .ch-pill {
+      background: rgba(232, 197, 99, 0.2);
+      color: var(--gold);
+    }
+    .ch-item.is-preview .ch-pill {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+    }
+
+    /* ================= CHAPTER MODAL / DRAWER ================= */
+    .ch-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .ch-modal-backdrop[hidden] { display: none; }
+    .ch-modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px 16px 20px;
+      background: linear-gradient(180deg, #101726 0%, #090D16 100%);
+      border: 1px solid rgba(232, 197, 99, 0.36);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      color: var(--ink);
+    }
+    .ch-m-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+    .ch-m-cover {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(232, 197, 99, 0.42);
+    }
+    .ch-m-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ch-m-cover.is-locked img { filter: blur(4px) brightness(0.55); transform: scale(1.08); }
+    .ch-m-head { min-width: 0; flex: 1; }
+    .ch-m-eyebrow {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .ch-m-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 21px;
+      line-height: 1.18;
+      margin: 3px 0 4px;
+    }
+    .ch-m-vibe { font-size: 12.5px; color: var(--mut); }
+    .ch-m-close {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .ch-m-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ch-m-btn {
+      flex: 1;
+      min-width: 140px;
+      text-align: center;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .ch-m-btn.primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.24));
+      border-color: rgba(56, 189, 248, 0.56);
+    }
+    .ch-m-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ch-m-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       padding: 8px 10px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.04);
-      font-size: 13.5px;
-      border: 1px solid transparent;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 13px;
     }
-    .ch-item.active {
-      background: rgba(232, 197, 99, 0.1);
-      border-color: rgba(232, 197, 99, 0.38);
+    a.ch-m-row:hover { border-color: rgba(232, 197, 99, 0.55); background: rgba(232, 197, 99, 0.09); }
+    .ch-m-row-l { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ch-m-row-num { color: var(--mut); font-size: 11.5px; margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .ch-m-row-r { font-size: 11px; font-weight: 700; color: var(--mut); white-space: nowrap; }
+    a.ch-m-row .ch-m-row-r { color: var(--gold); }
+    .ch-m-locked-note {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(232, 197, 99, 0.08);
+      border: 1px dashed rgba(232, 197, 99, 0.34);
+      font-size: 12.5px;
+      color: #FDE68A;
+      margin-bottom: 10px;
     }
-    .ch-item span:last-child {
-      color: var(--mut);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-    .ch-item.active span:last-child { color: var(--gold); font-weight: 700; }
 
     footer {
       text-align: center;
@@ -475,6 +964,8 @@
     @media (max-width: 400px) {
       .eyebrow { font-size: 9.8px; letter-spacing: 0.9px; padding: 5px 10px; gap: 6px; white-space: nowrap; }
       .fx-pill { padding: 6px 9px; font-size: 11px; }
+      .jb-vinyl { width: 54px; height: 54px; }
+      .jb-bars { width: 52px; }
     }
     @media (max-width: 370px) {
       .featured-grid { grid-template-columns: 1fr; }
@@ -492,8 +983,8 @@
   <main class="wrap">
     <nav class="fx-bar" aria-label="Ambiance visuelle">
       <div class="fx-pills" role="group" aria-label="Choisir une ambiance">
-        <button type="button" class="fx-pill" data-fx="rain" aria-pressed="true">🌧️ Pluie</button>
-        <button type="button" class="fx-pill" data-fx="snow" aria-pressed="false">❄️ Neige</button>
+        <button type="button" class="fx-pill" data-fx="rain" aria-pressed="false">🌧️ Pluie</button>
+        <button type="button" class="fx-pill" data-fx="snow" aria-pressed="true">❄️ Neige</button>
         <button type="button" class="fx-pill" data-fx="glow" aria-pressed="false">✨ Lueurs</button>
         <button type="button" class="fx-pill" data-fx="calm" aria-pressed="false">⏸️ Fixe</button>
       </div>
@@ -513,9 +1004,49 @@
       </p>
     </header>
 
+    <!-- AUTO-JUKEBOX CINÉMA 30s + AVANT-PREMIÈRE + PAROLES SYNCHRONISÉES -->
+    <section class="jukebox" id="mb-jukebox" aria-label="Lecteur d'extraits audio">
+      <div class="jb-head">
+        <span class="jb-kicker"><span class="jb-live-dot" aria-hidden="true"></span><span>Écoute Rapide · Studio</span></span>
+        <a class="jb-cta" id="jb-cta" data-track="jukebox_cta" href="https://youtu.be/SARwiozZrzw" target="_blank" rel="noopener">Voir le clip ↗</a>
+      </div>
+      <div class="jb-main">
+        <div class="jb-vinyl">
+          <img id="jb-cover" src="cover-detail.jpg" alt="Pochette de l'extrait en cours" />
+        </div>
+        <div class="jb-info">
+          <span class="jb-badge" id="jb-badge">🔥 Dernière Sortie</span>
+          <div class="jb-title" id="jb-title">Le Détail</div>
+          <div class="jb-meta" id="jb-meta">👾 Pixel &amp; Bit · Extrait 30 s</div>
+        </div>
+        <button type="button" class="jb-play" id="jb-play" aria-label="Lire ou mettre en pause l'extrait">▶</button>
+      </div>
+      <div class="jb-viz-row">
+        <div class="jb-bars" id="jb-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="jb-seek-wrap">
+          <div class="jb-progress" id="jb-progress" role="slider" aria-label="Progression de l'extrait" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="jb-progress-fill" id="jb-progress-fill"></div>
+          </div>
+          <div class="jb-times">
+            <span id="jb-cur">0:00</span>
+            <span id="jb-dur">0:30</span>
+          </div>
+        </div>
+      </div>
+      <div class="jb-lyrics" aria-live="polite">
+        <div class="jb-lyric-cur" id="jb-lyric-cur">Appuie sur ▶ pour lancer l'extrait avec les paroles en direct</div>
+        <div class="jb-lyric-next" id="jb-lyric-next">Refrain Choc + Avant-Première exclusive de l'album</div>
+      </div>
+      <div class="jb-tabs" id="jb-tabs" role="tablist" aria-label="Choisir un extrait"></div>
+      <audio id="jb-audio" preload="none" playsinline></audio>
+    </section>
+
     <section class="links" aria-label="Plateformes officielles">
 <!-- AUTO_LATEST_START -->
-      <a class="btn btn-latest" style="--i:0" href="https://youtu.be/SARwiozZrzw" target="_blank" rel="noopener">
+      <a class="btn btn-latest" data-track="latest_clip" style="--i:0" href="https://youtu.be/SARwiozZrzw" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico ico-latest" aria-hidden="true">🎬</span>
           <span class="btn-text">
@@ -529,23 +1060,24 @@
 <!-- AUTO_LATEST_END -->
 
 <!-- AUTO_PRESAVE_START -->
-      <a class="btn btn-presave" style="--i:1" href="https://distrokid.com/hyperfollow/matthieubritel/chapitre-1--pixel--bit" target="_blank" rel="noopener">
+      <a class="btn btn-presave" data-track="presave_album" style="--i:1" href="https://distrokid.com/hyperfollow/matthieubritel/chapitre-1--pixel--bit" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico ico-presave" aria-hidden="true">💿</span>
           <span class="btn-text">
             <span class="btn-eyebrow">💿 Pré-sauvegarder l&#39;album · Sortie le 17 déc.</span>
             <span class="btn-title">Chapitre 1 — Pixel &amp; Bit</span>
-            <span class="btn-sub">13 titres · Ajout auto dans ta bibliothèque Spotify le jour J</span>
+            <span class="btn-sub">13 titres · Spotify Pre-Save &amp; iTunes · Ajout auto le jour J</span>
+            <span class="cd-pill" data-countdown="2026-12-17T00:00:00+01:00">⏳ Compte à rebours…</span>
           </span>
         </span>
         <span class="arrow" aria-hidden="true">→</span>
       </a>
 <!-- AUTO_PRESAVE_END -->
 
-      <a class="btn btn-primary" style="--i:0" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+      <a class="btn btn-primary" data-track="spotify" style="--i:2" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">🎧</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">Écouter sur Spotify</span>
             <span class="btn-sub">Le Détail · Vestiges de l'Amour · Un Noël Magique</span>
           </span>
@@ -553,10 +1085,10 @@
         <span class="arrow">→</span>
       </a>
 
-      <a class="btn" style="--i:1" href="https://music.apple.com/fr/artist/matthieu-britel/1743511638" target="_blank" rel="noopener">
+      <a class="btn" data-track="apple_music" style="--i:3" href="https://music.apple.com/fr/artist/matthieu-britel/1743511638" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">🍎</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">Écouter sur Apple Music</span>
             <span class="btn-sub">Toute la discographie officielle en qualité studio</span>
           </span>
@@ -564,10 +1096,10 @@
         <span class="arrow">→</span>
       </a>
 
-      <a class="btn btn-yt" style="--i:2" href="https://www.youtube.com/@matthieubritelofficiel" target="_blank" rel="noopener">
+      <a class="btn btn-yt" data-track="youtube" style="--i:4" href="https://www.youtube.com/@matthieubritelofficiel" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">▶️</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">YouTube Officiel · Clips 16:9</span>
             <span class="btn-sub">Nouveau clip mardi, jeudi &amp; dimanche à 18h00</span>
           </span>
@@ -575,10 +1107,10 @@
         <span class="arrow">→</span>
       </a>
 
-      <a class="btn" style="--i:3" href="https://www.tiktok.com/@mattouww" target="_blank" rel="noopener">
+      <a class="btn" data-track="tiktok" style="--i:5" href="https://www.tiktok.com/@mattouww" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">🎵</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">TikTok · Extraits &amp; Refrains 42s</span>
             <span class="btn-sub">Nouveaux extraits à 20h00 &amp; sons officiels</span>
           </span>
@@ -586,10 +1118,10 @@
         <span class="arrow">→</span>
       </a>
 
-      <a class="btn" style="--i:4" href="https://www.instagram.com/matthieubritelofficiel/" target="_blank" rel="noopener">
+      <a class="btn" data-track="instagram" style="--i:6" href="https://www.instagram.com/matthieubritelofficiel/" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">📸</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">Instagram · @matthieubritelofficiel</span>
             <span class="btn-sub">Reels, coulisses &amp; cartes de Chapitres</span>
           </span>
@@ -597,10 +1129,10 @@
         <span class="arrow">→</span>
       </a>
 
-      <a class="btn" style="--i:5" href="https://www.facebook.com/matthieubritelofficiel" target="_blank" rel="noopener">
+      <a class="btn" data-track="facebook" style="--i:7" href="https://www.facebook.com/matthieubritelofficiel" target="_blank" rel="noopener">
         <span class="btn-left">
           <span class="ico">📘</span>
-          <span>
+          <span class="btn-text">
             <span class="btn-title">Facebook · Matthieu Britel Officiel</span>
             <span class="btn-sub">Reels, sorties &amp; actualités musicales</span>
           </span>
@@ -611,14 +1143,14 @@
 
     <div class="section-title">À découvrir tout de suite</div>
     <section class="featured-grid">
-      <a class="track-card" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+      <a class="track-card" data-track="featured_detail" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
         <img src="cover-detail.jpg" alt="Le Détail — Matthieu Britel" />
         <div class="track-meta">
           <div class="track-tag">Ouverture · Pixel &amp; Bit</div>
           <div class="track-name">Le Détail</div>
         </div>
       </a>
-      <a class="track-card" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
+      <a class="track-card" data-track="featured_vestiges" href="https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet" target="_blank" rel="noopener">
         <img src="cover-vestiges.jpg" alt="Vestiges de l'Amour — Matthieu Britel" />
         <div class="track-meta">
           <div class="track-tag">Ouverture · Bobine &amp; Grain</div>
@@ -627,19 +1159,10 @@
       </a>
     </section>
 
-    <section class="chapters">
-      <div class="section-title" style="margin:0">Les 9 Chapitres de la Collection</div>
-      <div class="ch-list">
-        <div class="ch-item active"><span>👾 Ch. 1 — Pixel &amp; Bit</span><span>En cours · 13 titres</span></div>
-        <div class="ch-item"><span>🖋️ Ch. 2 — Lavis &amp; Plume</span><span>13 titres</span></div>
-        <div class="ch-item"><span>⚡ Ch. 3 — Bulle &amp; Slash</span><span>14 titres</span></div>
-        <div class="ch-item"><span>🔮 Ch. 4 — Arcane &amp; Or</span><span>14 titres</span></div>
-        <div class="ch-item"><span>📓 Ch. 5 — Carnet &amp; Collage</span><span>13 titres</span></div>
-        <div class="ch-item"><span>🎨 Ch. 6 — Spray &amp; Béton</span><span>13 titres</span></div>
-        <div class="ch-item"><span>🎞️ Ch. 7 — Bobine &amp; Grain</span><span>13 titres</span></div>
-        <div class="ch-item"><span>💎 Ch. 8 — Lumen &amp; Pulse</span><span>14 titres</span></div>
-        <div class="ch-item"><span>🧱 Ch. 9 — Brique &amp; Stud</span><span>14 titres</span></div>
-      </div>
+    <section class="chapters" aria-label="Les 9 Chapitres de la Collection">
+      <div class="section-title" style="margin:0">Les 9 Univers de la Collection</div>
+      <div class="chapters-hint">Touche un chapitre pour explorer sa pochette, son ambiance et sa tracklist.</div>
+      <div class="ch-list" id="ch-list"></div>
     </section>
 
     <footer>
@@ -648,24 +1171,509 @@
     </footer>
   </main>
 
+  <!-- Modale Interactive des 9 Chapitres -->
+  <div class="ch-modal-backdrop" id="ch-modal-backdrop" hidden>
+    <div class="ch-modal" role="dialog" aria-modal="true" aria-labelledby="ch-m-title">
+      <div class="ch-m-top">
+        <div class="ch-m-cover" id="ch-m-cover">
+          <img id="ch-m-img" src="chapters/ch1.jpg" alt="" />
+        </div>
+        <div class="ch-m-head">
+          <div class="ch-m-eyebrow" id="ch-m-eyebrow">CHAPITRE 1</div>
+          <h2 class="ch-m-title" id="ch-m-title">Pixel &amp; Bit</h2>
+          <div class="ch-m-vibe" id="ch-m-vibe"></div>
+        </div>
+        <button type="button" class="ch-m-close" id="ch-m-close" aria-label="Fermer">✕</button>
+      </div>
+      <div class="ch-m-actions" id="ch-m-actions"></div>
+      <div id="ch-m-note"></div>
+      <div class="ch-m-list" id="ch-m-list"></div>
+    </div>
+  </div>
+
+  <!-- AUTO_JUKEBOX_DATA_START -->
+  <script id="mb-jukebox-data" type="application/json">[{"id":"slot-1","slug":"Le_Detail","title":"Le Détail","chapterNum":1,"chapter":"👾 Pixel \u0026 Bit","badge":"🔥 Dernière Sortie","isPreview":false,"durationSec":30,"hook":"Mais si le son s’arrête, qui reste là ?","ctaLabel":"Voir le clip","ctaUrl":"https://youtu.be/SARwiozZrzw","audio":"audio/slot-1.mp3","cover":"audio/slot-1.jpg","lyrics":[{"t":2.5,"l":"MAIS SI LE SON S'ARRÊTE QUI RESTE LÀ"},{"t":7.4,"l":"J'AI LA VOIX TROP HAUTE POUR CACHER MES FAILLES"},{"t":12.7,"l":"JE COURS TROP VITE JE PERDS LE DÉTAIL"},{"t":17.3,"l":"YEAH JE PERDS LE DÉTAIL"},{"t":23.1,"l":"DIS-MOI QUI RESTE LÀ"},{"t":25.1,"l":"LES CHIFFRES MONTENT MAIS ÇA ME FAIT RIEN"}]},{"id":"slot-2","slug":"Vestiges_de_l_Amour","title":"Vestiges de l'Amour","chapterNum":7,"chapter":"🎞️ Bobine \u0026 Grain","badge":"⏳ Sortie ce soir 18h","isPreview":true,"durationSec":20,"hook":"Je fais quoi de ce cœur qui bat pour rien ?","ctaLabel":"Écouter sur Spotify","ctaUrl":"https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet","audio":"audio/slot-2.mp3","cover":"audio/slot-2.jpg","lyrics":[{"t":0.3,"l":"ÇA RESTE ICI"},{"t":2.5,"l":"JE FAIS QUOI DE CE CŒUR QUI BAT POUR RIEN"},{"t":7.6,"l":"DE CES JE T'AIME QUI ME RESTENT DANS LES MAINS"},{"t":9.9,"l":"C'EST COMME UN TRÉSOR QUE PERSONNE NE VEUT"},{"t":12.3,"l":"UN FEU QUI S'ÉTEINT SOUS LA PLUIE UN ADIEU"},{"t":15.2,"l":"J'AI LES BRAS PLEINS DE SOUVENIRS TROP LOURDS"}]},{"id":"slot-preview","slug":"Cables_dans_la_Chair","title":"Câbles dans la Chair","chapterNum":1,"chapter":"👾 Pixel \u0026 Bit","badge":"✨ Avant-Première · 13 déc.","isPreview":true,"durationSec":20,"hook":"Mon feu s'étouffe sous les cendres froides","ctaLabel":"Pré-sauvegarder","ctaUrl":"https://distrokid.com/hyperfollow/matthieubritel/chapitre-1--pixel--bit","audio":"audio/slot-preview.mp3","cover":"audio/slot-preview.jpg","lyrics":[{"t":2.5,"l":"MON FEU S'ÉTOUFFE SOUS LES CENDRES FROIDES"},{"t":5.3,"l":"MA GLACE SE BRISE SUR TES PHRASES RAIDES"},{"t":7.9,"l":"L'HOMME DE FER A FONDU DANS LA MASSE"},{"t":9.6,"l":"MÉLIE TU AS PERCÉ L'ARMURE"},{"t":11.4,"l":"TU AS PRIS LA PLACE"},{"t":13.2,"l":"TU APPUIES SUR LE NERF"},{"t":14.5,"l":"TU VIDES LE CANON"},{"t":15.7,"l":"TU SIGNES LA FIN DE L'ACTION"},{"t":17.3,"l":"JE BOUGE DANS LE VIDE"},{"t":18.7,"l":"JE NE RESPIRE PLUS"}]}]</script>
+  <!-- AUTO_JUKEBOX_DATA_END -->
+
+  <!-- AUTO_CHAPTERS_DATA_START -->
+  <script id="mb-chapters-data" type="application/json">[{"num":1,"name":"Pixel \u0026 Bit","emoji":"👾","vibe":"pop urbaine, pixel \u0026 arcade nocturne","genre":"French Pop · Hip-Hop/Rap","trackCount":13,"releasedCount":1,"status":"open","albumTargetDate":"2026-12-17","albumDateFr":"17 déc.","firstClipDateFr":"13 déc.","cover":"chapters/ch1.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLHj0rQBZZvb4","hyperFollowUrl":"https://distrokid.com/hyperfollow/matthieubritel/chapitre-1--pixel--bit","tracks":[{"n":1,"title":"Câbles dans la Chair","slug":"Cables_dans_la_Chair","hook":"Mon feu s'étouffe sous les cendres froides","dateFr":"13 déc.","isPublic":false,"ytUrl":""},{"n":2,"title":"Dans ma bulle","slug":"Dans_ma_bulle","hook":"Et je reste dans ma bulle, loin des ondes négatives !","dateFr":"15 déc.","isPublic":false,"ytUrl":""},{"n":3,"title":"À deux","slug":"A_deux","hook":"Pour tenir debout sans jamais rien demander","dateFr":"17 déc.","isPublic":false,"ytUrl":""},{"n":4,"title":"En boucle","slug":"En_boucle","hook":"La peur du calme est plus violente","dateFr":"20 déc.","isPublic":false,"ytUrl":""},{"n":5,"title":"Femmes d'aujourd'hui","slug":"Femmes_d_aujourd_hui","hook":"Les meufs d’aujourd’hui, on les voit partir en vrille","dateFr":"22 déc.","isPublic":false,"ytUrl":""},{"n":6,"title":"Hors de portée","slug":"Hors_de_portee","hook":"Mieux vaut flotter loin de ce monde","dateFr":"24 déc.","isPublic":false,"ytUrl":""},{"n":7,"title":"Je pense (encore) à toi","slug":"Je_pense_encore_a_toi","hook":"Si j'avais dit les bons mots, est-ce que ça s'arrête ?","dateFr":"27 déc.","isPublic":false,"ytUrl":""},{"n":8,"title":"Le Détail","slug":"Le_Detail","hook":"Mais si le son s’arrête, qui reste là ?","dateFr":"8 déc.","isPublic":true,"ytUrl":"https://youtu.be/SARwiozZrzw"},{"n":9,"title":"Le pacte (Version Matthieu XIX)","slug":"Le_pacte_Version_Matthieu_XIX","hook":"Lui qui bâtit les sanctuaires des âmes perdues et de la mort","dateFr":"5 janv.","isPublic":false,"ytUrl":""},{"n":10,"title":"Piégée","slug":"Piegee","hook":"J’allume le feu, je te vends la lune","dateFr":"29 déc.","isPublic":false,"ytUrl":""},{"n":11,"title":"Tu fais semblant d'aimer (Version Permanent)","slug":"Tu_fais_semblant_d_aimer_Version_Permanent","hook":"Tu mens pour rendre l'autre heureux","dateFr":"7 janv.","isPublic":false,"ytUrl":""},{"n":12,"title":"Tu n'y crois plus","slug":"Tu_n_y_crois_plus","hook":"Tu recules en silence et tu bloques ta voix","dateFr":"31 déc.","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu perds la mémoire","slug":"Tu_perds_la_memoire","hook":"Tu replonges dans la même histoire","dateFr":"3 janv.","isPublic":false,"ytUrl":""}]},{"num":2,"name":"Lavis \u0026 Plume","emoji":"🖋️","vibe":"aquarelle, pluie douce \u0026 poésie à nu","genre":"French Pop · Singer/Songwriter","trackCount":13,"releasedCount":0,"status":"locked","albumTargetDate":"2027-01-14","albumDateFr":"14 janv.","firstClipDateFr":"10 janv.","cover":"chapters/ch2.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLTE9nGH2xgXI","hyperFollowUrl":"","tracks":[{"n":1,"title":"L'amour sous les étoiles","slug":"L_amour_sous_les_etoiles","hook":"Nous, on tient debout, calme au milieu du drame","dateFr":"10 janv.","isPublic":false,"ytUrl":""},{"n":2,"title":"Tu es arrivée","slug":"Tu_es_arrivee","hook":"J’ai plus peur d’avancer, j’ai plus peur d’espérer","dateFr":"12 janv.","isPublic":false,"ytUrl":""},{"n":3,"title":"Aimer dans le vide","slug":"Aimer_dans_le_vide","hook":"Porter le poids d'un corps distant","dateFr":"14 janv.","isPublic":false,"ytUrl":""},{"n":4,"title":"D'amour ou d'amitié","slug":"D_amour_ou_d_amitie","hook":"D'un cœur que tu n'as pas osé toucher","dateFr":"17 janv.","isPublic":false,"ytUrl":""},{"n":5,"title":"De loin","slug":"De_loin","hook":"Tu l'aimes de loin dans le silence","dateFr":"19 janv.","isPublic":false,"ytUrl":""},{"n":6,"title":"Envie d'y croire","slug":"Envie_d_y_croire","hook":"On s'habitue tellement au froid","dateFr":"21 janv.","isPublic":false,"ytUrl":""},{"n":7,"title":"Pardonner en secret","slug":"Pardonner_en_secret","hook":"Mais tu as déjà pardonné","dateFr":"24 janv.","isPublic":false,"ytUrl":""},{"n":8,"title":"Plus aucun doute","slug":"Plus_aucun_doute","hook":"Les questions s'effacent d'un seul coup","dateFr":"26 janv.","isPublic":false,"ytUrl":""},{"n":9,"title":"Pour que tu m'aimes encore","slug":"Pour_que_tu_m_aimes_encore","hook":"Même si la fierté fait du bruit dans ma poitrine","dateFr":"28 janv.","isPublic":false,"ytUrl":""},{"n":10,"title":"Sang qui Danse","slug":"Sang_qui_Danse","hook":"La ville s'endort sous un ciel doré","dateFr":"31 janv.","isPublic":false,"ytUrl":""},{"n":11,"title":"Si un jour","slug":"Si_un_jour","hook":"J'ai peur que tu t'en moques, j'ai peur de nos regrets","dateFr":"2 févr.","isPublic":false,"ytUrl":""},{"n":12,"title":"Toujours le même âge","slug":"Toujours_le_meme_age","hook":"Sans avoir peur de le voir souffrir","dateFr":"4 févr.","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu trouves enfin la paix","slug":"Tu_trouves_enfin_la_paix","hook":"Tes vieilles peurs s'effacent enfin","dateFr":"7 févr.","isPublic":false,"ytUrl":""}]},{"num":3,"name":"Bulle \u0026 Slash","emoji":"⚡","vibe":"bande dessinée nerveuse, punch \u0026 décharge brute","genre":"French Pop · Hip-Hop/Rap","trackCount":14,"releasedCount":0,"status":"locked","albumTargetDate":"2027-02-14","albumDateFr":"14 févr.","firstClipDateFr":"9 févr.","cover":"chapters/ch3.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLMiXzUxPqTrc","hyperFollowUrl":"","tracks":[{"n":1,"title":"J'les Choque","slug":"J_les_Choque","hook":"Ma façon d’aimer, pour eux, c’est trop large.","dateFr":"9 févr.","isPublic":false,"ytUrl":""},{"n":2,"title":"Paradoxe","slug":"Paradoxe","hook":"Moi je cherche ton ombre au milieu des jeux","dateFr":"11 févr.","isPublic":false,"ytUrl":""},{"n":3,"title":"Balle perdue","slug":"Balle_perdue","hook":"Mais ta peur détruit tout devant toi","dateFr":"14 févr.","isPublic":false,"ytUrl":""},{"n":4,"title":"Bellissima","slug":"Bellissima","hook":"Faut qu'j'te braque avant qu'tu disparaisses dans l'froid","dateFr":"16 févr.","isPublic":false,"ytUrl":""},{"n":5,"title":"Contrat","slug":"Contrat","hook":"Un pas d'plus vers la fin, les masques tombent à terre","dateFr":"18 févr.","isPublic":false,"ytUrl":""},{"n":6,"title":"Écho des ruines (Version Matthieu XIX)","slug":"Echo_des_ruines_Version_Matthieu_XIX","hook":"Mais c'est juste mon esprit qui sombre","dateFr":"11 mars","isPublic":false,"ytUrl":""},{"n":7,"title":"Envie d'aimer","slug":"Envie_d_aimer","hook":"Envie d'aimer, sans avoir à s'cacher","dateFr":"21 févr.","isPublic":false,"ytUrl":""},{"n":8,"title":"Instinct de survie","slug":"Instinct_de_survie","hook":"T'as fracturé mon cœur y'a deux piges et d'mi","dateFr":"23 févr.","isPublic":false,"ytUrl":""},{"n":9,"title":"Le dernier mot","slug":"Le_dernier_mot","hook":"Montrer ta peine te fait trop peur","dateFr":"25 févr.","isPublic":false,"ytUrl":""},{"n":10,"title":"Plus haut, plus fort","slug":"Plus_haut_plus_fort","hook":"Qui nous porte en avant, tout le temps, maintenant.","dateFr":"28 févr.","isPublic":false,"ytUrl":""},{"n":11,"title":"Rien à perdre","slug":"Rien_a_perdre","hook":"Ton cœur a fini par céder","dateFr":"2 mars","isPublic":false,"ytUrl":""},{"n":12,"title":"Taratata","slug":"Taratata","hook":"Tu n'écoutes même plus ses beaux mots","dateFr":"4 mars","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu gâches tout","slug":"Tu_gaches_tout","hook":"Tu pousses à bout ceux qui veulent rester","dateFr":"7 mars","isPublic":false,"ytUrl":""},{"n":14,"title":"Tu vis pour toi","slug":"Tu_vis_pour_toi","hook":"Mais le temps perdu ne revient pas","dateFr":"9 mars","isPublic":false,"ytUrl":""}]},{"num":4,"name":"Arcane \u0026 Or","emoji":"🔮","vibe":"tarot, vitrail nocturne \u0026 gravure or","genre":"French Pop · Pop","trackCount":14,"releasedCount":0,"status":"locked","albumTargetDate":"2027-03-18","albumDateFr":"18 mars","firstClipDateFr":"14 mars","cover":"chapters/ch4.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLRrfdnGgB-bA","hyperFollowUrl":"","tracks":[{"n":1,"title":"Le pacte","slug":"Le_pacte","hook":"Lui qui bâtit les sanctuaires des âmes perdues et de la mort","dateFr":"14 mars","isPublic":false,"ytUrl":""},{"n":2,"title":"Écho des ruines","slug":"Echo_des_ruines","hook":"Mais c'est juste mon esprit qui sombre","dateFr":"16 mars","isPublic":false,"ytUrl":""},{"n":3,"title":"Amertume de l'Ombre","slug":"Amertume_de_l_Ombre","hook":"Les vagues restent hautes par habitude","dateFr":"18 mars","isPublic":false,"ytUrl":""},{"n":4,"title":"Bel oiseau","slug":"Bel_oiseau","hook":"T'as peur de moi ? Ou bien d'ce que tu deviens ?","dateFr":"21 mars","isPublic":false,"ytUrl":""},{"n":5,"title":"Chaos","slug":"Chaos","hook":"Mais c'est dans mes bras qu'ton cœur a décidé de battre","dateFr":"23 mars","isPublic":false,"ytUrl":""},{"n":6,"title":"Fatigué","slug":"Fatigue","hook":"C'est une fatigue de l'âme, pas juste un manque de sommeil.","dateFr":"25 mars","isPublic":false,"ytUrl":""},{"n":7,"title":"J'ai Mérité le Silence","slug":"J_ai_Merite_le_Silence","hook":"J'ai mérité le silence, au moins ça.","dateFr":"28 mars","isPublic":false,"ytUrl":""},{"n":8,"title":"Le corbeau","slug":"Le_corbeau","hook":"Deux yeux brillants au fond du soir","dateFr":"30 mars","isPublic":false,"ytUrl":""},{"n":9,"title":"Rivage Calciné","slug":"Rivage_Calcine","hook":"C'est qu'elle est presque rassurante","dateFr":"1 avr.","isPublic":false,"ytUrl":""},{"n":10,"title":"Roi sans enfer","slug":"Roi_sans_enfer","hook":"Entends-tu les ombres qui murmurent ton prénom ?","dateFr":"4 avr.","isPublic":false,"ytUrl":""},{"n":11,"title":"Sous son aile","slug":"Sous_son_aile","hook":"Tout contre son cœur sans faire un bruit","dateFr":"6 avr.","isPublic":false,"ytUrl":""},{"n":12,"title":"Syndrome","slug":"Syndrome","hook":"Le dégoût devient besoin, la peur devient tentation","dateFr":"8 avr.","isPublic":false,"ytUrl":""},{"n":13,"title":"Testament de cendres","slug":"Testament_de_cendres","hook":"Éclaire ses nuits quand elle n'y croit plus","dateFr":"11 avr.","isPublic":false,"ytUrl":""},{"n":14,"title":"Tu pries pour que ça dure","slug":"Tu_pries_pour_que_ca_dure","hook":"Quand tu n'avais rien dans les mains","dateFr":"13 avr.","isPublic":false,"ytUrl":""}]},{"num":5,"name":"Carnet \u0026 Collage","emoji":"📓","vibe":"cahier Seyès, papier kraft \u0026 confidences brutes","genre":"French Pop · Singer/Songwriter","trackCount":13,"releasedCount":0,"status":"locked","albumTargetDate":"2027-04-20","albumDateFr":"20 avr.","firstClipDateFr":"15 avr.","cover":"chapters/ch5.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLECIA_fu0ClI","hyperFollowUrl":"","tracks":[{"n":1,"title":"Cœur à nu","slug":"C_ur_a_nu","hook":"Pour rassurer ceux qui t'entourent","dateFr":"15 avr.","isPublic":false,"ytUrl":""},{"n":2,"title":"Encore Debout","slug":"Encore_Debout","hook":"Maintenant j’parle seul, j’ai plus trop d’repères","dateFr":"18 avr.","isPublic":false,"ytUrl":""},{"n":3,"title":"Ce Que J'Aurais Dû Dire","slug":"Ce_Que_J_Aurais_Du_Dire","hook":"mais les mots bien rangés se coincent","dateFr":"20 avr.","isPublic":false,"ytUrl":""},{"n":4,"title":"Chouchou","slug":"Chouchou","hook":"Mais tes yeux tout doux me font fondre sur place","dateFr":"22 avr.","isPublic":false,"ytUrl":""},{"n":5,"title":"Cible facile","slug":"Cible_facile","hook":"On les garde pour te faire souffrir","dateFr":"25 avr.","isPublic":false,"ytUrl":""},{"n":6,"title":"Comme si j'existais pas","slug":"Comme_si_j_existais_pas","hook":"T’as tourné la page, moi j’reste dans les brouillons","dateFr":"27 avr.","isPublic":false,"ytUrl":""},{"n":7,"title":"Le bon élève","slug":"Le_bon_eleve","hook":"La nuit tu reprends ce qu'on donne","dateFr":"29 avr.","isPublic":false,"ytUrl":""},{"n":8,"title":"Les miettes d'amour","slug":"Les_miettes_d_amour","hook":"Ta confiance meurt dans le silence","dateFr":"2 mai","isPublic":false,"ytUrl":""},{"n":9,"title":"Qui est-elle","slug":"Qui_est_elle","hook":"Mais dès que ses yeux croisent les miens","dateFr":"4 mai","isPublic":false,"ytUrl":""},{"n":10,"title":"Tu demandes une chance","slug":"Tu_demandes_une_chance","hook":"Tu comprends que tu vas tout perdre","dateFr":"6 mai","isPublic":false,"ytUrl":""},{"n":11,"title":"Tu donnes sans compter","slug":"Tu_donnes_sans_compter","hook":"Ton temps ta force et ta confiance","dateFr":"9 mai","isPublic":false,"ytUrl":""},{"n":12,"title":"Tu pardonnes beaucoup trop","slug":"Tu_pardonnes_beaucoup_trop","hook":"Tu crois qu'aimer c'est tout supporter","dateFr":"11 mai","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu te mens chaque soir (Version Permanent)","slug":"Tu_te_mens_chaque_soir_Version_Permanent","hook":"Pour ne pas voir que tout est mort","dateFr":"13 mai","isPublic":false,"ytUrl":""}]},{"num":6,"name":"Spray \u0026 Béton","emoji":"🎨","vibe":"street, béton brut \u0026 franc-parler sans filtre","genre":"French Pop · Hip-Hop/Rap","trackCount":13,"releasedCount":0,"status":"locked","albumTargetDate":"2027-05-23","albumDateFr":"23 mai","firstClipDateFr":"16 mai","cover":"chapters/ch6.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLUEI_n2y3Rn0","hyperFollowUrl":"","tracks":[{"n":1,"title":"Encre des Villes","slug":"Encre_des_Villes","hook":"Réveille mon âme au-dessus des bouteilles.","dateFr":"16 mai","isPublic":false,"ytUrl":""},{"n":2,"title":"Silencieux comme une arme","slug":"Silencieux_comme_une_arme","hook":"un roi sans reine, seul sur le trône.","dateFr":"18 mai","isPublic":false,"ytUrl":""},{"n":3,"title":"Cette Fille-Là","slug":"Cette_Fille_La","hook":"J't'ai laissé des bleus froids en guise d'affection","dateFr":"20 mai","isPublic":false,"ytUrl":""},{"n":4,"title":"Désarmé","slug":"Desarme","hook":"Y'a des nuits où la ville nous rend fous","dateFr":"23 mai","isPublic":false,"ytUrl":""},{"n":5,"title":"Il était où","slug":"Il_etait_ou","hook":"Comme les mots trop durs qu’on pardonne très fort ?","dateFr":"25 mai","isPublic":false,"ytUrl":""},{"n":6,"title":"Interdit","slug":"Interdit","hook":"La vérité crève quand on rentre dans l'mensonge.","dateFr":"27 mai","isPublic":false,"ytUrl":""},{"n":7,"title":"L'ombre du doute","slug":"L_ombre_du_doute","hook":"T'as de la fierté dans les yeux, tu m'as laissé sans voix","dateFr":"30 mai","isPublic":false,"ytUrl":""},{"n":8,"title":"Ma faute","slug":"Ma_faute","hook":"Ouais... J'ai longtemps cru que l'amour suffisait... Que protéger les gens, c'était les empêcher de souffrir... Mais plus le temps passe... Plus j'ai l'impression d'être la blessure que je voulais éviter...","dateFr":"1 juin","isPublic":false,"ytUrl":""},{"n":9,"title":"Petit Patapon","slug":"Petit_Patapon","hook":"Dans le viseur du temps on n'est que des silhouettes qu'ils ont déjà ciblées.","dateFr":"3 juin","isPublic":false,"ytUrl":""},{"n":10,"title":"Pipeau (Jamais changé)","slug":"Pipeau_Jamais_change","hook":"Mais la rancœur parle dans le vide","dateFr":"6 juin","isPublic":false,"ytUrl":""},{"n":11,"title":"Si j'avais su","slug":"Si_j_avais_su","hook":"Si j’avais su, j’te laisse pas partir. Si j’avais su, j’aurais su te dire.","dateFr":"8 juin","isPublic":false,"ytUrl":""},{"n":12,"title":"Sous les balcons","slug":"Sous_les_balcons","hook":"Les matins sont froids même quand l’été insiste","dateFr":"10 juin","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu pardonnes beaucoup trop (Version Permanent)","slug":"Tu_pardonnes_beaucoup_trop_Version_Permanent","hook":"Tu crois qu'aimer c'est tout supporter","dateFr":"13 juin","isPublic":false,"ytUrl":""}]},{"num":7,"name":"Bobine \u0026 Grain","emoji":"🎞️","vibe":"pellicule 35mm, Super 8 \u0026 souvenirs qui brûlent doux","genre":"French Pop · R\u0026B/Soul","trackCount":13,"releasedCount":0,"status":"locked","albumTargetDate":"2027-06-22","albumDateFr":"22 juin","firstClipDateFr":"15 juin","cover":"chapters/ch7.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLUFsiYdJRY4k","hyperFollowUrl":"","tracks":[{"n":1,"title":"Hémorragie de l'Âme","slug":"Hemorragie_de_l_Ame","hook":"Je tends l'oreille au vide, j'attends un déclic encore","dateFr":"15 juin","isPublic":false,"ytUrl":""},{"n":2,"title":"L'arrêt de nos souvenirs","slug":"L_arret_de_nos_souvenirs","hook":"Mes souvenirs tournent dans ma tête","dateFr":"17 juin","isPublic":false,"ytUrl":""},{"n":3,"title":"Cœur nomade","slug":"C_ur_nomade","hook":"Les saisons passent au même rythme","dateFr":"20 juin","isPublic":false,"ytUrl":""},{"n":4,"title":"Dormir longtemps","slug":"Dormir_longtemps","hook":"Quand tu les quittes avec les yeux","dateFr":"22 juin","isPublic":false,"ytUrl":""},{"n":5,"title":"Guérir pour un autre","slug":"Guerir_pour_un_autre","hook":"Qu'un cœur qui n'ose pas se livrer","dateFr":"24 juin","isPublic":false,"ytUrl":""},{"n":6,"title":"Jeu du silence","slug":"Jeu_du_silence","hook":"Quand on s'aime autant que vous deux","dateFr":"27 juin","isPublic":false,"ytUrl":""},{"n":7,"title":"Les jours flous","slug":"Les_jours_flous","hook":"Les jours sont flous, le temps s'étire,","dateFr":"29 juin","isPublic":false,"ytUrl":""},{"n":8,"title":"Offrande morte","slug":"Offrande_morte","hook":"Les deux cœurs brillent sous la vitre.","dateFr":"1 juil.","isPublic":false,"ytUrl":""},{"n":9,"title":"Trop tard pour le dire","slug":"Trop_tard_pour_le_dire","hook":"Les silences prennent toute la place","dateFr":"4 juil.","isPublic":false,"ytUrl":""},{"n":10,"title":"Tu cherches son odeur","slug":"Tu_cherches_son_odeur","hook":"Mais dès que tu te retrouves seul","dateFr":"6 juil.","isPublic":false,"ytUrl":""},{"n":11,"title":"Vérité Suspendue","slug":"Verite_Suspendue","hook":"Je me demande si tu ressens ce vide","dateFr":"8 juil.","isPublic":false,"ytUrl":""},{"n":12,"title":"Vestiges de l'Amour","slug":"Vestiges_de_l_Amour","hook":"Je fais quoi de ce cœur qui bat pour rien ?","dateFr":"10 déc.","isPublic":false,"ytUrl":""},{"n":13,"title":"Visiteur du matin","slug":"Visiteur_du_matin","hook":"Contrairement à ceux qui trahissent","dateFr":"11 juil.","isPublic":false,"ytUrl":""}]},{"num":8,"name":"Lumen \u0026 Pulse","emoji":"💎","vibe":"nuits néon, battements cardiaques \u0026 lucidité électrique","genre":"French Pop · Pop","trackCount":14,"releasedCount":0,"status":"locked","albumTargetDate":"2027-07-20","albumDateFr":"20 juil.","firstClipDateFr":"13 juil.","cover":"chapters/ch8.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLXQusqvRt6EA","hyperFollowUrl":"","tracks":[{"n":1,"title":"Nuits Blanches \u0026 Idées Noires","slug":"Nuits_Blanches_Idees_Noires","hook":"nuit blanche, idées noires, le cycle infernal,","dateFr":"13 juil.","isPublic":false,"ytUrl":""},{"n":2,"title":"Mon souffle","slug":"Mon_souffle","hook":"La seule chose qui reste quand le reste s'essouffle","dateFr":"15 juil.","isPublic":false,"ytUrl":""},{"n":3,"title":"Aimer à moitié","slug":"Aimer_a_moitie","hook":"Mais ta mémoire reste dans le noir","dateFr":"18 juil.","isPublic":false,"ytUrl":""},{"n":4,"title":"Chaos contrôlé","slug":"Chaos_controle","hook":"Plus rien ne me fait vraiment peur","dateFr":"20 juil.","isPublic":false,"ytUrl":""},{"n":5,"title":"Chercher le défaut","slug":"Chercher_le_defaut","hook":"Mais quand le calme dure longtemps","dateFr":"22 juil.","isPublic":false,"ytUrl":""},{"n":6,"title":"Emprise","slug":"Emprise","hook":"Mon seul repère quand tout s'est déréglé","dateFr":"25 juil.","isPublic":false,"ytUrl":""},{"n":7,"title":"La punition","slug":"La_punition","hook":"Il te demande pardon jusqu'au matin","dateFr":"27 juil.","isPublic":false,"ytUrl":""},{"n":8,"title":"Partir en premier","slug":"Partir_en_premier","hook":"Ni pourquoi tu prends tes distances","dateFr":"29 juil.","isPublic":false,"ytUrl":""},{"n":9,"title":"Pousser à bout","slug":"Pousser_a_bout","hook":"Tu testes un cœur jusqu'à la faute","dateFr":"1 août","isPublic":false,"ytUrl":""},{"n":10,"title":"Si tu me vois","slug":"Si_tu_me_vois","hook":"Comment on fait pour avancer, quand on a peur de tout recommencer ?","dateFr":"3 août","isPublic":false,"ytUrl":""},{"n":11,"title":"Trop vrai","slug":"Trop_vrai","hook":"Quelqu'un rassure toutes les peurs","dateFr":"5 août","isPublic":false,"ytUrl":""},{"n":12,"title":"Tu as peur d'être heureux","slug":"Tu_as_peur_d_etre_heureux","hook":"Tu as tellement peur d'être heureux","dateFr":"8 août","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu fais semblant d'aimer","slug":"Tu_fais_semblant_d_aimer","hook":"Tu mens pour rendre l'autre heureux","dateFr":"10 août","isPublic":false,"ytUrl":""},{"n":14,"title":"Tu te mens chaque soir","slug":"Tu_te_mens_chaque_soir","hook":"Pour ne pas voir que tout est mort","dateFr":"12 août","isPublic":false,"ytUrl":""}]},{"num":9,"name":"Brique \u0026 Stud","emoji":"🧱","vibe":"constructions pièce par pièce, bunkers intérieurs \u0026 lumière finale","genre":"French Pop · Hip-Hop/Rap","trackCount":14,"releasedCount":0,"status":"locked","albumTargetDate":"2027-08-22","albumDateFr":"22 août","firstClipDateFr":"15 août","cover":"chapters/ch9.jpg","playlistUrl":"https://www.youtube.com/playlist?list=PLGzFK9oK_Y_4","hyperFollowUrl":"","tracks":[{"n":1,"title":"Le Mur de Mon Cœur","slug":"Le_Mur_de_Mon_C_ur","hook":"J’ai porté trop lourd, trop longtemps","dateFr":"15 août","isPublic":false,"ytUrl":""},{"n":2,"title":"Sanctuaire Intact","slug":"Sanctuaire_Intact","hook":"J’ouvre la porte, je laisse passer","dateFr":"17 août","isPublic":false,"ytUrl":""},{"n":3,"title":"Ailleurs","slug":"Ailleurs","hook":"Mais rien ne pousse dans le mensonge","dateFr":"19 août","isPublic":false,"ytUrl":""},{"n":4,"title":"Besoin de personne","slug":"Besoin_de_personne","hook":"C'est ta peur seule qui le repousse","dateFr":"22 août","isPublic":false,"ytUrl":""},{"n":5,"title":"Comment tu vas","slug":"Comment_tu_vas","hook":"C'est juste mon cœur qui se consume","dateFr":"24 août","isPublic":false,"ytUrl":""},{"n":6,"title":"Encaisser","slug":"Encaisser","hook":"Tu sais juste encaisser sans bruit","dateFr":"26 août","isPublic":false,"ytUrl":""},{"n":7,"title":"Hiver éternel","slug":"Hiver_eternel","hook":"J'ai condamné mon âme à ne plus respirer","dateFr":"29 août","isPublic":false,"ytUrl":""},{"n":8,"title":"Mode Fantôme","slug":"Mode_Fantome","hook":"Ils toquent à la porte, ils voudraient m'voir sombrer","dateFr":"31 août","isPublic":false,"ytUrl":""},{"n":9,"title":"Obsession Froide","slug":"Obsession_Froide","hook":"Comme si le souffle y laissait des murmures","dateFr":"2 sept.","isPublic":false,"ytUrl":""},{"n":10,"title":"Sablier Gelé","slug":"Sablier_Gele","hook":"Dans ce froid qui mord","dateFr":"5 sept.","isPublic":false,"ytUrl":""},{"n":11,"title":"Saison blanche","slug":"Saison_blanche","hook":"Tout devient propre d'un seul coup","dateFr":"7 sept.","isPublic":false,"ytUrl":""},{"n":12,"title":"Sans regret","slug":"Sans_regret","hook":"Longtemps tes erreurs t'ont fait mal","dateFr":"9 sept.","isPublic":false,"ytUrl":""},{"n":13,"title":"Tu fermes ton cœur","slug":"Tu_fermes_ton_c_ur","hook":"Même s'il faut ne plus rien sentir","dateFr":"12 sept.","isPublic":false,"ytUrl":""},{"n":14,"title":"Tu regrettes en silence","slug":"Tu_regrettes_en_silence","hook":"Pour ne pas demander pardon","dateFr":"14 sept.","isPublic":false,"ytUrl":""}]}]</script>
+  <!-- AUTO_CHAPTERS_DATA_END -->
+
   <script>
     (function () {
       'use strict';
 
-      // 1) Clean noisy social tracking query params (?fbclid=..., ?utm_...) from address bar
+      // ================================================================
+      // 1) SECRET ANONYMOUS PULSE (0 cookie · 0 IP · 0 UI visible)
+      // ================================================================
+      var PULSE_ENDPOINT = /* AUTO_PULSE_ENDPOINT */ '';
+      var detectedSource = 'direct';
+      var ignoreSelf = false;
+
       try {
-        var u = new URL(window.location.href);
+        var curUrl = new URL(window.location.href);
+        var meParam = curUrl.searchParams.get('me');
+        if (meParam === '1') {
+          localStorage.setItem('mb_bio_ignore', '1');
+        } else if (meParam === '0') {
+          localStorage.removeItem('mb_bio_ignore');
+        }
+        ignoreSelf = localStorage.getItem('mb_bio_ignore') === '1';
+
+        var srcParam = (curUrl.searchParams.get('s') || curUrl.searchParams.get('utm_source') || '').toLowerCase();
+        var ref = (document.referrer || '').toLowerCase();
+        if (srcParam === 'fbp' || srcParam === 'fb_perso') detectedSource = 'fb_perso';
+        else if (srcParam === 'igp' || srcParam === 'ig_perso') detectedSource = 'ig_perso';
+        else if (srcParam === 'tt' || srcParam === 'tiktok') detectedSource = 'tiktok';
+        else if (srcParam === 'ig' || srcParam === 'instagram') detectedSource = 'instagram';
+        else if (srcParam === 'fb' || srcParam === 'facebook') detectedSource = 'facebook';
+        else if (srcParam === 'yt' || srcParam === 'youtube') detectedSource = 'youtube';
+        else if (curUrl.searchParams.has('fbclid') || ref.indexOf('facebook.') !== -1 || ref.indexOf('fb.com') !== -1 || ref.indexOf('messenger.') !== -1) detectedSource = 'facebook';
+        else if (curUrl.searchParams.has('igshid') || ref.indexOf('instagram.') !== -1) detectedSource = 'instagram';
+        else if (curUrl.searchParams.has('ttclid') || ref.indexOf('tiktok.') !== -1) detectedSource = 'tiktok';
+        else if (ref.indexOf('youtube.') !== -1 || ref.indexOf('youtu.be') !== -1) detectedSource = 'youtube';
+        else if (ref.indexOf('spotify.') !== -1) detectedSource = 'spotify';
+        else if (ref.indexOf('apple.com') !== -1) detectedSource = 'apple';
+        else if (ref && ref.indexOf('kiwi-ma.github.io') === -1) detectedSource = 'other';
+
+        // Clean tracking & private query params from address bar
         var dirty = false;
-        ['fbclid', 'igshid', 'ttclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
-          if (u.searchParams.has(k)) { u.searchParams.delete(k); dirty = true; }
+        ['s', 'me', 'fbclid', 'igshid', 'ttclid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach(function (k) {
+          if (curUrl.searchParams.has(k)) { curUrl.searchParams.delete(k); dirty = true; }
         });
         if (dirty && window.history && window.history.replaceState) {
-          var cleanSearch = u.searchParams.toString();
-          window.history.replaceState(null, '', u.pathname + (cleanSearch ? '?' + cleanSearch : '') + u.hash);
+          var cleanSearch = curUrl.searchParams.toString();
+          window.history.replaceState(null, '', curUrl.pathname + (cleanSearch ? '?' + cleanSearch : '') + curUrl.hash);
         }
       } catch (_) {}
 
-      // 2) Atmospheric 60fps canvas engine (Rain + Glass Droplets / 16-Bit Snow / Ambient Glow / Calm)
+      function pulse(type, key) {
+        if (!PULSE_ENDPOINT || ignoreSelf) return;
+        try {
+          var payload = JSON.stringify({ t: type, s: detectedSource, k: key || '' });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(PULSE_ENDPOINT, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+          } else {
+            fetch(PULSE_ENDPOINT, {
+              method: 'POST',
+              mode: 'cors',
+              keepalive: true,
+              headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+              body: payload
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+
+      // Send pageview once cleanly
+      pulse('view', 'home');
+
+      // Track outbound clicks on any [data-track] element
+      document.addEventListener('click', function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest('[data-track]') : null;
+        if (!el) return;
+        var k = el.getAttribute('data-track');
+        if (k) pulse('click', k);
+      }, { passive: true });
+
+      // ================================================================
+      // 2) LIVE ALBUM COUNTDOWN (J-X · HH:MM:SS)
+      // ================================================================
+      function updateCountdowns() {
+        var nodes = document.querySelectorAll('[data-countdown]');
+        if (!nodes.length) return;
+        var now = Date.now();
+        nodes.forEach(function (el) {
+          var iso = el.getAttribute('data-countdown');
+          var target = Date.parse(iso);
+          if (!Number.isFinite(target)) return;
+          var diff = target - now;
+          if (diff <= 0) {
+            el.textContent = '🔥 DISPONIBLE MAINTENANT';
+            return;
+          }
+          var totalSec = Math.floor(diff / 1000);
+          var days = Math.floor(totalSec / 86400);
+          var hrs = Math.floor((totalSec % 86400) / 3600);
+          var mins = Math.floor((totalSec % 3600) / 60);
+          var secs = totalSec % 60;
+          var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+          el.textContent = (days > 0 ? '⏳ J-' + days + ' · ' : '⏳ ') + pad(hrs) + 'h ' + pad(mins) + 'm ' + pad(secs) + 's';
+        });
+      }
+      updateCountdowns();
+      window.setInterval(updateCountdowns, 1000);
+
+      // ================================================================
+      // 3) AUTO-JUKEBOX 30s + SYNCED LRC + AUDIO-REACTIVE EQUALIZER/HALO
+      // ================================================================
+      var jukeboxEl = document.getElementById('mb-jukebox');
+      var audioEl = document.getElementById('jb-audio');
+      var jbTracks = [];
+      try {
+        var rawJb = document.getElementById('mb-jukebox-data');
+        jbTracks = rawJb ? JSON.parse(rawJb.textContent || '[]') : [];
+      } catch (_) { jbTracks = []; }
+
+      var jbIdx = 0;
+      var audioCtx = null;
+      var analyser = null;
+      var freqData = null;
+      var vizRaf = 0;
+      var playedSlugs = {};
+      var smoothBeat = 0;
+
+      function fmtSec(s) {
+        var sec = Math.max(0, Math.floor(s || 0));
+        var m = Math.floor(sec / 60);
+        var r = sec % 60;
+        return m + ':' + (r < 10 ? '0' + r : String(r));
+      }
+
+      function setupWebAudio() {
+        if (analyser || !audioEl) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+          var src = audioCtx.createMediaElementSource(audioEl);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 64;
+          analyser.smoothingTimeConstant = 0.78;
+          src.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+        } catch (_) {
+          analyser = null;
+        }
+      }
+
+      function renderJukeboxLyrics(timeSec) {
+        var tr = jbTracks[jbIdx];
+        var curEl = document.getElementById('jb-lyric-cur');
+        var nextEl = document.getElementById('jb-lyric-next');
+        if (!tr || !curEl || !nextEl) return;
+        var lyr = Array.isArray(tr.lyrics) ? tr.lyrics : [];
+        if (!lyr.length) {
+          curEl.textContent = tr.hook ? '« ' + tr.hook + ' »' : tr.title;
+          nextEl.textContent = tr.isPreview ? 'Extrait exclusif avant sortie officielle' : 'Refrain Choc officiel';
+          return;
+        }
+        var active = 0;
+        for (var i = 0; i < lyr.length; i++) {
+          if (timeSec + 0.15 >= lyr[i].t) active = i;
+          else break;
+        }
+        curEl.textContent = '« ' + lyr[active].l + ' »';
+        nextEl.textContent = lyr[active + 1] ? lyr[active + 1].l : (tr.isPreview ? '✨ Pré-sauvegarde l\'album pour l\'intégrale' : '🎵 Extrait officiel · Chapitre ' + tr.chapterNum);
+      }
+
+      function renderJukeboxUI() {
+        if (!jbTracks.length || !jukeboxEl) {
+          if (jukeboxEl) jukeboxEl.hidden = true;
+          return;
+        }
+        var tr = jbTracks[jbIdx] || jbTracks[0];
+        var coverEl = document.getElementById('jb-cover');
+        var badgeEl = document.getElementById('jb-badge');
+        var titleEl = document.getElementById('jb-title');
+        var metaEl = document.getElementById('jb-meta');
+        var ctaEl = document.getElementById('jb-cta');
+        var durEl = document.getElementById('jb-dur');
+        var curEl = document.getElementById('jb-cur');
+        var fillEl = document.getElementById('jb-progress-fill');
+
+        if (coverEl) coverEl.src = tr.cover || 'cover-detail.jpg';
+        if (badgeEl) {
+          badgeEl.textContent = tr.badge || '🎧 Extrait';
+          badgeEl.classList.toggle('is-preview', Boolean(tr.isPreview));
+        }
+        if (titleEl) titleEl.textContent = tr.title || '';
+        if (metaEl) metaEl.textContent = (tr.chapter || '') + ' · Extrait ' + (tr.durationSec || 30) + ' s';
+        if (ctaEl) {
+          ctaEl.textContent = (tr.ctaLabel || 'Écouter') + ' ↗';
+          ctaEl.href = tr.ctaUrl || 'https://open.spotify.com/artist/1KdiZqcb2ehSlNFlxJQoet';
+        }
+        if (durEl) durEl.textContent = fmtSec(tr.durationSec || 30);
+        if (curEl) curEl.textContent = '0:00';
+        if (fillEl) fillEl.style.width = '0%';
+        renderJukeboxLyrics(0);
+
+        var tabsEl = document.getElementById('jb-tabs');
+        if (tabsEl) {
+          tabsEl.innerHTML = jbTracks.map(function (t, i) {
+            var tag = t.isPreview ? '✨ Avant-1re' : (i === 0 ? '🔥 Clip #1' : '🎧 Clip #2');
+            return '<button type="button" class="jb-tab' + (i === jbIdx ? ' active' : '') + (t.isPreview ? ' is-preview' : '') + '" data-jb-idx="' + i + '" role="tab" aria-selected="' + (i === jbIdx ? 'true' : 'false') + '">' +
+              '<span class="jb-tab-tag">' + tag + '</span>' +
+              '<span class="jb-tab-name">' + t.title.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span>' +
+              '</button>';
+          }).join('');
+        }
+      }
+
+      function updateVizFrame() {
+        var bars = document.querySelectorAll('#jb-bars span');
+        var playing = audioEl && !audioEl.paused && !audioEl.ended;
+        if (!playing) {
+          smoothBeat *= 0.82;
+          if (smoothBeat < 0.01) smoothBeat = 0;
+          document.documentElement.style.setProperty('--beat', smoothBeat.toFixed(3));
+          bars.forEach(function (b) { b.style.height = '22%'; });
+          if (smoothBeat > 0) {
+            vizRaf = window.requestAnimationFrame(updateVizFrame);
+          } else {
+            vizRaf = 0;
+          }
+          return;
+        }
+
+        var energy = 0;
+        if (analyser && freqData) {
+          analyser.getByteFrequencyData(freqData);
+          var bassSum = 0;
+          for (var k = 0; k < 5; k++) bassSum += freqData[k] || 0;
+          energy = Math.min(1, (bassSum / (5 * 255)) * 1.35);
+          for (var i = 0; i < bars.length; i++) {
+            var v = freqData[i + 1] || 0;
+            var pct = Math.max(18, Math.min(100, Math.round((v / 255) * 100)));
+            bars[i].style.height = pct + '%';
+          }
+        } else {
+          // Graceful synthetic pulse fallback if browser blocks Web Audio analyser
+          var t = performance.now() * 0.006;
+          energy = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 1.4));
+          for (var j = 0; j < bars.length; j++) {
+            var h = 25 + Math.round(62 * (0.5 + 0.5 * Math.sin(t + j * 0.65)));
+            bars[j].style.height = h + '%';
+          }
+        }
+
+        smoothBeat = smoothBeat * 0.72 + energy * 0.28;
+        document.documentElement.style.setProperty('--beat', smoothBeat.toFixed(3));
+        renderJukeboxLyrics(audioEl.currentTime || 0);
+        vizRaf = window.requestAnimationFrame(updateVizFrame);
+      }
+
+      function selectJukeboxTrack(idx, autoPlay) {
+        if (!jbTracks[idx]) return;
+        jbIdx = idx;
+        renderJukeboxUI();
+        if (audioEl) {
+          audioEl.pause();
+          audioEl.src = jbTracks[idx].audio;
+          audioEl.currentTime = 0;
+          if (autoPlay) playCurrentTrack();
+        }
+      }
+
+      function playCurrentTrack() {
+        var tr = jbTracks[jbIdx];
+        if (!tr || !audioEl) return;
+        if (!audioEl.src || audioEl.src.indexOf(tr.audio) === -1) {
+          audioEl.src = tr.audio;
+        }
+        setupWebAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        audioEl.play().then(function () {
+          if (!playedSlugs[tr.slug]) {
+            playedSlugs[tr.slug] = true;
+            pulse('audio', tr.slug);
+          }
+          if (!vizRaf) vizRaf = window.requestAnimationFrame(updateVizFrame);
+        }).catch(function () {});
+      }
+
+      if (jbTracks.length && audioEl) {
+        renderJukeboxUI();
+
+        var playBtn = document.getElementById('jb-play');
+        if (playBtn) {
+          playBtn.addEventListener('click', function () {
+            if (audioEl.paused || audioEl.ended) playCurrentTrack();
+            else audioEl.pause();
+          });
+        }
+
+        var tabsEl = document.getElementById('jb-tabs');
+        if (tabsEl) {
+          tabsEl.addEventListener('click', function (ev) {
+            var btn = ev.target && ev.target.closest ? ev.target.closest('[data-jb-idx]') : null;
+            if (!btn) return;
+            var nextI = Number(btn.getAttribute('data-jb-idx'));
+            if (Number.isFinite(nextI)) selectJukeboxTrack(nextI, true);
+          });
+        }
+
+        var progEl = document.getElementById('jb-progress');
+        if (progEl) {
+          progEl.addEventListener('click', function (ev) {
+            var rect = progEl.getBoundingClientRect();
+            var ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+            var dur = audioEl.duration || (jbTracks[jbIdx] && jbTracks[jbIdx].durationSec) || 30;
+            if (Number.isFinite(dur)) {
+              if (!audioEl.src) audioEl.src = jbTracks[jbIdx].audio;
+              audioEl.currentTime = ratio * dur;
+              renderJukeboxLyrics(audioEl.currentTime);
+            }
+          });
+        }
+
+        audioEl.addEventListener('play', function () {
+          jukeboxEl.classList.add('is-playing');
+          if (playBtn) playBtn.textContent = '⏸';
+          if (!vizRaf) vizRaf = window.requestAnimationFrame(updateVizFrame);
+        });
+        audioEl.addEventListener('pause', function () {
+          jukeboxEl.classList.remove('is-playing');
+          if (playBtn) playBtn.textContent = '▶';
+        });
+        audioEl.addEventListener('ended', function () {
+          jukeboxEl.classList.remove('is-playing');
+          if (playBtn) playBtn.textContent = '▶';
+          // Auto-advance nicely to next excerpt!
+          var nextIdx = (jbIdx + 1) % jbTracks.length;
+          if (nextIdx !== 0) selectJukeboxTrack(nextIdx, true);
+        });
+        audioEl.addEventListener('timeupdate', function () {
+          var tr = jbTracks[jbIdx];
+          var dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : (tr ? tr.durationSec : 30);
+          var cur = audioEl.currentTime || 0;
+          var pct = Math.min(100, Math.round((cur / Math.max(1, dur)) * 100));
+          var fillEl = document.getElementById('jb-progress-fill');
+          var curEl = document.getElementById('jb-cur');
+          var durEl = document.getElementById('jb-dur');
+          if (fillEl) fillEl.style.width = pct + '%';
+          if (curEl) curEl.textContent = fmtSec(cur);
+          if (durEl) durEl.textContent = fmtSec(dur);
+          if (progEl) progEl.setAttribute('aria-valuenow', String(pct));
+          renderJukeboxLyrics(cur);
+        });
+      }
+
+      // ================================================================
+      // 4) INTERACTIVE 9 CHAPTERS MAP + MODAL
+      // ================================================================
+      var chaptersData = [];
+      try {
+        var rawCh = document.getElementById('mb-chapters-data');
+        chaptersData = rawCh ? JSON.parse(rawCh.textContent || '[]') : [];
+      } catch (_) { chaptersData = []; }
+
+      function escHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      var chListEl = document.getElementById('ch-list');
+      if (chListEl && chaptersData.length) {
+        chListEl.innerHTML = chaptersData.map(function (ch) {
+          var stClass = ch.status === 'open' ? 'is-open' : (ch.status === 'preview' ? 'is-preview' : 'is-locked');
+          var pill = ch.status === 'open'
+            ? '🔥 Ouvert'
+            : (ch.status === 'preview'
+              ? ('✨ ' + ch.albumDateFr)
+              : ('🔒 ' + (ch.albumDateFr || (ch.trackCount + ' titres'))));
+          return '<button type="button" class="ch-item ' + stClass + '" data-ch-num="' + ch.num + '">' +
+            '<span class="ch-thumb">' +
+              '<img src="' + escHtml(ch.cover) + '" alt="Chapitre ' + ch.num + '" loading="lazy" />' +
+              (ch.status === 'locked' ? '<span class="ch-lock-ico" aria-hidden="true">🔒</span>' : '') +
+            '</span>' +
+            '<span class="ch-body">' +
+              '<span class="ch-name">' + escHtml(ch.emoji + ' ' + ch.num + '. ' + ch.name) + '</span>' +
+              '<span class="ch-vibe">' + escHtml(ch.trackCount + ' titres · ' + ch.vibe) + '</span>' +
+            '</span>' +
+            '<span class="ch-pill">' + escHtml(pill) + '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      var modalBg = document.getElementById('ch-modal-backdrop');
+      function openChapterModal(num) {
+        var ch = chaptersData.find(function (c) { return Number(c.num) === Number(num); });
+        if (!ch || !modalBg) return;
+        pulse('chapter', 'ch' + ch.num);
+
+        var coverBox = document.getElementById('ch-m-cover');
+        var imgEl = document.getElementById('ch-m-img');
+        var eyeEl = document.getElementById('ch-m-eyebrow');
+        var titEl = document.getElementById('ch-m-title');
+        var vibeEl = document.getElementById('ch-m-vibe');
+        var actEl = document.getElementById('ch-m-actions');
+        var noteEl = document.getElementById('ch-m-note');
+        var listEl = document.getElementById('ch-m-list');
+
+        if (coverBox) coverBox.classList.toggle('is-locked', ch.status === 'locked');
+        if (imgEl) { imgEl.src = ch.cover; imgEl.alt = 'Chapitre ' + ch.num + ' — ' + ch.name; }
+        if (eyeEl) eyeEl.textContent = 'CHAPITRE ' + ch.num + ' / 9 · ' + (ch.status === 'open' ? 'SAISON OUVERTE' : (ch.status === 'preview' ? 'AVANT-PREMIÈRE' : 'OUVERTURE ' + (ch.albumDateFr || 'BIENTÔT').toUpperCase()));
+        if (titEl) titEl.textContent = ch.emoji + ' ' + ch.name;
+        if (vibeEl) vibeEl.textContent = ch.vibe + (ch.genre ? ' · ' + ch.genre : '');
+
+        var btns = [];
+        if (ch.hyperFollowUrl) {
+          btns.push('<a class="ch-m-btn primary" data-track="modal_presave_ch' + ch.num + '" href="' + escHtml(ch.hyperFollowUrl) + '" target="_blank" rel="noopener">💿 Pré-sauvegarder l\'album ↗</a>');
+        }
+        if (ch.playlistUrl) {
+          btns.push('<a class="ch-m-btn" data-track="modal_playlist_ch' + ch.num + '" href="' + escHtml(ch.playlistUrl) + '" target="_blank" rel="noopener">▶️ Playlist YouTube ↗</a>');
+        }
+        if (actEl) actEl.innerHTML = btns.join('');
+
+        if (noteEl) {
+          if (ch.status === 'locked') {
+            noteEl.innerHTML = '<div class="ch-m-locked-note">🔒 <strong>Univers verrouillé</strong> — Sortie de l\'album prévue le <strong>' + escHtml(ch.albumDateFr || 'prochainement') + '</strong> (' + ch.trackCount + ' titres). Voici déjà un aperçu de la tracklist :</div>';
+          } else {
+            noteEl.innerHTML = '';
+          }
+        }
+
+        if (listEl) {
+          listEl.innerHTML = (ch.tracks || []).map(function (t) {
+            if (t.isPublic && t.ytUrl) {
+              return '<a class="ch-m-row" data-track="chapter_track_' + escHtml(t.slug) + '" href="' + escHtml(t.ytUrl) + '" target="_blank" rel="noopener">' +
+                '<span class="ch-m-row-l"><span class="ch-m-row-num">' + String(t.n).padStart(2, '0') + '</span>' + escHtml(t.title) + '</span>' +
+                '<span class="ch-m-row-r">🎬 Clip ↗</span>' +
+              '</a>';
+            }
+            return '<div class="ch-m-row">' +
+              '<span class="ch-m-row-l"><span class="ch-m-row-num">' + String(t.n).padStart(2, '0') + '</span>' + escHtml(t.title) + '</span>' +
+              '<span class="ch-m-row-r">' + escHtml(t.dateFr ? ('⏳ ' + t.dateFr) : '🔒 Bientôt') + '</span>' +
+            '</div>';
+          }).join('');
+        }
+
+        modalBg.hidden = false;
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeChapterModal() {
+        if (!modalBg) return;
+        modalBg.hidden = true;
+        document.body.style.overflow = '';
+      }
+
+      if (chListEl) {
+        chListEl.addEventListener('click', function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest('[data-ch-num]') : null;
+          if (!btn) return;
+          openChapterModal(btn.getAttribute('data-ch-num'));
+        });
+      }
+      var closeBtn = document.getElementById('ch-m-close');
+      if (closeBtn) closeBtn.addEventListener('click', closeChapterModal);
+      if (modalBg) {
+        modalBg.addEventListener('click', function (ev) {
+          if (ev.target === modalBg) closeChapterModal();
+        });
+      }
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modalBg && !modalBg.hidden) closeChapterModal();
+      });
+
+      // ================================================================
+      // 5) ATMOSPHERIC 60FPS CANVAS ENGINE (Rain / Snow / Glow / Calm)
+      // ================================================================
       var canvas = document.getElementById('fx-canvas');
       if (!canvas || !canvas.getContext) return;
       var ctx = canvas.getContext('2d');
@@ -678,13 +1686,7 @@
       var mode = reducedMotion ? 'calm' : (savedMode || defaultSeasonMode);
       if (['rain', 'snow', 'glow', 'calm'].indexOf(mode) === -1) mode = defaultSeasonMode;
 
-      var drops = [];
-      var glassDrops = [];
-      var ripples = [];
-      var flakes = [];
-      var sparks = [];
-      var rafId = 0;
-
+      var drops = [], glassDrops = [], ripples = [], flakes = [], sparks = [], rafId = 0;
       function rand(a, b) { return a + Math.random() * (b - a); }
 
       function resize() {
@@ -700,61 +1702,20 @@
       function seedParticles() {
         var density = W < 500 ? 0.68 : 1;
         drops = [];
-        var rainCount = Math.round(78 * density);
-        for (var i = 0; i < rainCount; i++) {
-          drops.push({
-            x: rand(-40, W + 40),
-            y: rand(0, H),
-            len: rand(12, 28),
-            vx: rand(-0.6, -1.25),
-            vy: rand(6.2, 11.5),
-            alpha: rand(0.14, 0.38),
-            tint: Math.random() < 0.25 ? 'gold' : 'cyan'
-          });
+        for (var i = 0; i < Math.round(78 * density); i++) {
+          drops.push({ x: rand(-40, W + 40), y: rand(0, H), len: rand(12, 28), vx: rand(-0.6, -1.25), vy: rand(6.2, 11.5), alpha: rand(0.14, 0.38), tint: Math.random() < 0.25 ? 'gold' : 'cyan' });
         }
-
         glassDrops = [];
-        var gCount = Math.round(28 * density);
-        for (var g = 0; g < gCount; g++) {
-          glassDrops.push({
-            x: rand(12, W - 12),
-            y: rand(0, H),
-            r: rand(1.6, 4.2),
-            vy: rand(0.14, 0.62),
-            wobble: rand(0, Math.PI * 2),
-            pause: rand(0, 120),
-            alpha: rand(0.22, 0.55),
-            tint: Math.random() < 0.35 ? 'gold' : 'cyan'
-          });
+        for (var g = 0; g < Math.round(28 * density); g++) {
+          glassDrops.push({ x: rand(12, W - 12), y: rand(0, H), r: rand(1.6, 4.2), vy: rand(0.14, 0.62), wobble: rand(0, Math.PI * 2), pause: rand(0, 120), alpha: rand(0.22, 0.55), tint: Math.random() < 0.35 ? 'gold' : 'cyan' });
         }
-
         flakes = [];
-        var fCount = Math.round(64 * density);
-        for (var f = 0; f < fCount; f++) {
-          flakes.push({
-            x: rand(0, W),
-            y: rand(0, H),
-            size: Math.random() < 0.35 ? 4 : 3,
-            vy: rand(0.55, 1.55),
-            vx: rand(-0.35, 0.35),
-            phase: rand(0, Math.PI * 2),
-            alpha: rand(0.25, 0.78),
-            gold: Math.random() < 0.28
-          });
+        for (var f = 0; f < Math.round(64 * density); f++) {
+          flakes.push({ x: rand(0, W), y: rand(0, H), size: Math.random() < 0.35 ? 4 : 3, vy: rand(0.55, 1.55), vx: rand(-0.35, 0.35), phase: rand(0, Math.PI * 2), alpha: rand(0.25, 0.78), gold: Math.random() < 0.28 });
         }
-
         sparks = [];
-        var sCount = Math.round(46 * density);
-        for (var s = 0; s < sCount; s++) {
-          sparks.push({
-            x: rand(0, W),
-            y: rand(0, H),
-            r: rand(1.2, 3.6),
-            vy: rand(-0.45, -0.12),
-            vx: rand(-0.2, 0.2),
-            phase: rand(0, Math.PI * 2),
-            gold: Math.random() < 0.55
-          });
+        for (var s = 0; s < Math.round(46 * density); s++) {
+          sparks.push({ x: rand(0, W), y: rand(0, H), r: rand(1.2, 3.6), vy: rand(-0.45, -0.12), vx: rand(-0.2, 0.2), phase: rand(0, Math.PI * 2), gold: Math.random() < 0.55 });
         }
       }
 
@@ -766,77 +1727,38 @@
       function drawRain() {
         ctx.clearRect(0, 0, W, H);
         ctx.lineCap = 'round';
-
-        // Falling oblique rain streaks
         for (var i = 0; i < drops.length; i++) {
           var d = drops[i];
-          d.x += d.vx;
-          d.y += d.vy;
+          d.x += d.vx; d.y += d.vy;
           if (d.y > H + 30) {
             if (Math.random() < 0.14) addRipple(d.x, H - rand(6, 26), rand(14, 26));
-            d.y = -rand(10, 80);
-            d.x = rand(-20, W + 40);
+            d.y = -rand(10, 80); d.x = rand(-20, W + 40);
           }
-          ctx.strokeStyle = d.tint === 'gold'
-            ? 'rgba(232,197,99,' + (d.alpha * 0.72).toFixed(3) + ')'
-            : 'rgba(147,213,252,' + d.alpha.toFixed(3) + ')';
+          ctx.strokeStyle = d.tint === 'gold' ? 'rgba(232,197,99,' + (d.alpha * 0.72).toFixed(3) + ')' : 'rgba(147,213,252,' + d.alpha.toFixed(3) + ')';
           ctx.lineWidth = d.tint === 'gold' ? 1.1 : 0.95;
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x + d.vx * 1.9, d.y + d.len);
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.vx * 1.9, d.y + d.len); ctx.stroke();
         }
-
-        // Translucent droplets gliding slowly on glass
         for (var g = 0; g < glassDrops.length; g++) {
           var gd = glassDrops[g];
           gd.wobble += 0.025;
-          if (gd.pause > 0) {
-            gd.pause -= 1;
-          } else {
-            gd.y += gd.vy;
-            gd.x += Math.sin(gd.wobble) * 0.14;
-            if (Math.random() < 0.004) gd.pause = rand(25, 90);
-          }
-          if (gd.y > H + 12) {
-            gd.y = -12;
-            gd.x = rand(12, W - 12);
-          }
-          // Subtle trail
+          if (gd.pause > 0) gd.pause -= 1;
+          else { gd.y += gd.vy; gd.x += Math.sin(gd.wobble) * 0.14; if (Math.random() < 0.004) gd.pause = rand(25, 90); }
+          if (gd.y > H + 12) { gd.y = -12; gd.x = rand(12, W - 12); }
           ctx.strokeStyle = 'rgba(186,230,253,' + (gd.alpha * 0.22).toFixed(3) + ')';
           ctx.lineWidth = gd.r * 0.6;
-          ctx.beginPath();
-          ctx.moveTo(gd.x, gd.y - gd.r * 3.2);
-          ctx.lineTo(gd.x, gd.y);
-          ctx.stroke();
-
-          // Droplet body + highlight
+          ctx.beginPath(); ctx.moveTo(gd.x, gd.y - gd.r * 3.2); ctx.lineTo(gd.x, gd.y); ctx.stroke();
           var grad = ctx.createRadialGradient(gd.x - gd.r * 0.3, gd.y - gd.r * 0.3, 0.3, gd.x, gd.y, gd.r);
           grad.addColorStop(0, 'rgba(255,255,255,' + Math.min(0.82, gd.alpha + 0.24).toFixed(3) + ')');
-          grad.addColorStop(0.55, gd.tint === 'gold'
-            ? 'rgba(232,197,99,' + (gd.alpha * 0.45).toFixed(3) + ')'
-            : 'rgba(56,189,248,' + (gd.alpha * 0.48).toFixed(3) + ')');
+          grad.addColorStop(0.55, gd.tint === 'gold' ? 'rgba(232,197,99,' + (gd.alpha * 0.45).toFixed(3) + ')' : 'rgba(56,189,248,' + (gd.alpha * 0.48).toFixed(3) + ')');
           grad.addColorStop(1, 'rgba(56,189,248,0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(gd.x, gd.y, gd.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(gd.x, gd.y, gd.r, 0, Math.PI * 2); ctx.fill();
         }
-
-        // Ripples from rain & user taps
         for (var r = ripples.length - 1; r >= 0; r--) {
           var rp = ripples[r];
-          rp.r += 1.05;
-          rp.alpha *= 0.94;
-          if (rp.alpha < 0.02 || rp.r > rp.maxR) {
-            ripples.splice(r, 1);
-            continue;
-          }
+          rp.r += 1.05; rp.alpha *= 0.94;
+          if (rp.alpha < 0.02 || rp.r > rp.maxR) { ripples.splice(r, 1); continue; }
           ctx.strokeStyle = 'rgba(232,197,99,' + rp.alpha.toFixed(3) + ')';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
         }
       }
 
@@ -844,19 +1766,12 @@
         ctx.clearRect(0, 0, W, H);
         for (var i = 0; i < flakes.length; i++) {
           var f = flakes[i];
-          f.phase += 0.02;
-          f.y += f.vy;
-          f.x += f.vx + Math.sin(f.phase) * 0.38;
+          f.phase += 0.02; f.y += f.vy; f.x += f.vx + Math.sin(f.phase) * 0.38;
           if (f.y > H + 10) { f.y = -8; f.x = rand(0, W); }
           if (f.x < -10) f.x = W + 8;
           if (f.x > W + 10) f.x = -8;
-
-          // Crisp 16-bit pixel square snowflake
-          var px = Math.round(f.x);
-          var py = Math.round(f.y);
-          ctx.fillStyle = f.gold
-            ? 'rgba(232,197,99,' + f.alpha.toFixed(3) + ')'
-            : 'rgba(226,242,255,' + f.alpha.toFixed(3) + ')';
+          var px = Math.round(f.x), py = Math.round(f.y);
+          ctx.fillStyle = f.gold ? 'rgba(232,197,99,' + f.alpha.toFixed(3) + ')' : 'rgba(226,242,255,' + f.alpha.toFixed(3) + ')';
           ctx.fillRect(px, py, f.size, f.size);
           if (f.size >= 4) {
             ctx.fillStyle = 'rgba(56,189,248,' + (f.alpha * 0.32).toFixed(3) + ')';
@@ -870,28 +1785,18 @@
         ctx.clearRect(0, 0, W, H);
         for (var i = 0; i < sparks.length; i++) {
           var s = sparks[i];
-          s.phase += 0.03;
-          s.y += s.vy;
-          s.x += s.vx + Math.sin(s.phase) * 0.22;
+          s.phase += 0.03; s.y += s.vy; s.x += s.vx + Math.sin(s.phase) * 0.22;
           if (s.y < -16) { s.y = H + 16; s.x = rand(0, W); }
-          var pulse = 0.32 + 0.52 * (0.5 + 0.5 * Math.sin(s.phase));
+          var pulseA = 0.32 + 0.52 * (0.5 + 0.5 * Math.sin(s.phase));
           var grad = ctx.createRadialGradient(s.x, s.y, 0.2, s.x, s.y, s.r * 3.2);
-          grad.addColorStop(0, s.gold
-            ? 'rgba(232,197,99,' + pulse.toFixed(3) + ')'
-            : 'rgba(56,189,248,' + pulse.toFixed(3) + ')');
+          grad.addColorStop(0, s.gold ? 'rgba(232,197,99,' + pulseA.toFixed(3) + ')' : 'rgba(56,189,248,' + pulseA.toFixed(3) + ')');
           grad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r * 3.2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3.2, 0, Math.PI * 2); ctx.fill();
         }
       }
 
       function tick() {
-        if (mode === 'calm' || document.hidden) {
-          rafId = 0;
-          return;
-        }
+        if (mode === 'calm' || document.hidden) { rafId = 0; return; }
         if (mode === 'rain') drawRain();
         else if (mode === 'snow') drawSnow();
         else if (mode === 'glow') drawGlow();
@@ -904,9 +1809,7 @@
         document.querySelectorAll('.fx-pill').forEach(function (btn) {
           btn.setAttribute('aria-pressed', btn.getAttribute('data-fx') === mode ? 'true' : 'false');
         });
-        if (persist) {
-          try { localStorage.setItem('mb_bio_fx_mode', mode); } catch (_) {}
-        }
+        if (persist) { try { localStorage.setItem('mb_bio_fx_mode', mode); } catch (_) {} }
         if (mode === 'calm') {
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           ctx.clearRect(0, 0, W, H);
@@ -916,21 +1819,14 @@
       }
 
       document.querySelectorAll('.fx-pill').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          applyMode(btn.getAttribute('data-fx') || 'rain', true);
-        });
+        btn.addEventListener('click', function () { applyMode(btn.getAttribute('data-fx') || 'snow', true); });
       });
-
       document.addEventListener('pointerdown', function (ev) {
         if (mode === 'rain') addRipple(ev.clientX, ev.clientY, rand(28, 52));
       }, { passive: true });
-
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && mode !== 'calm' && !rafId) {
-          rafId = window.requestAnimationFrame(tick);
-        }
+        if (!document.hidden && mode !== 'calm' && !rafId) rafId = window.requestAnimationFrame(tick);
       });
-
       window.addEventListener('resize', resize, { passive: true });
       resize();
       applyMode(mode, false);
