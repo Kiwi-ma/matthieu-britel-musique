@@ -1679,7 +1679,7 @@
       var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       var W = 0, H = 0, DPR = 1;
-      var defaultSeasonMode = /* AUTO_SEASON_MODE */ 'snow';
+      var defaultSeasonMode = /* AUTO_SEASON_MODE */ 'glow';
       var savedMode = null;
       try { savedMode = localStorage.getItem('mb_bio_fx_mode'); } catch (_) {}
       var mode = reducedMotion ? 'calm' : (savedMode || defaultSeasonMode);
